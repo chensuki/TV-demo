@@ -9,6 +9,10 @@ object AppOrdering {
                     it.activityName.isNotBlank()
             }
             .distinctBy { it.componentKey }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+            .sortedWith(
+                compareBy<AppDescriptor, String>(String.CASE_INSENSITIVE_ORDER) { it.label }
+                    .thenBy { it.label }
+                    .thenBy { it.componentKey },
+            )
             .toList()
 }
