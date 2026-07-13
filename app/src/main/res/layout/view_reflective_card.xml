@@ -40,38 +40,9 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/home_reflection_gap" />
 
-    <FrameLayout
+    <com.example.tvlauncherdemo.home.WaterReflectionView
         android:id="@+id/card_reflection"
         android:layout_width="match_parent"
         android:layout_height="@dimen/home_reflection_height"
-        android:clipChildren="true"
-        android:clipToPadding="true"
-        android:focusable="false"
-        android:foreground="@drawable/bg_reflection_fade"
-        android:foregroundGravity="fill">
-
-        <FrameLayout
-            android:id="@+id/card_reflection_body"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/home_reflection_height"
-            android:alpha="0.14"
-            android:focusable="false"
-            android:scaleY="-1">
-
-            <TextView
-                android:id="@+id/card_reflection_title"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_home_title_strip"
-                android:focusable="false"
-                android:fontFamily="sans"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:paddingHorizontal="12dp"
-                android:textColor="@color/white"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-        </FrameLayout>
-    </FrameLayout>
+        android:focusable="false" />
 </merge>

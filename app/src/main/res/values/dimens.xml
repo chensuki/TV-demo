@@ -5,11 +5,11 @@
     <dimen name="status_bar_height">42dp</dimen>
     <dimen name="status_icon_size">22dp</dimen>
     <dimen name="home_card_gap">20dp</dimen>
-    <dimen name="home_row_gap">30dp</dimen>
+    <dimen name="home_row_gap">20dp</dimen>
     <dimen name="home_top_card_body_height">218dp</dimen>
     <dimen name="home_bottom_card_body_height">120dp</dimen>
-    <dimen name="home_reflection_gap">5dp</dimen>
-    <dimen name="home_reflection_height">32dp</dimen>
+    <dimen name="home_reflection_gap">3dp</dimen>
+    <dimen name="home_reflection_height">88dp</dimen>
     <dimen name="home_card_corner_radius">14dp</dimen>
     <dimen name="home_card_focus_stroke">3dp</dimen>
     <dimen name="home_card_elevation">10dp</dimen>

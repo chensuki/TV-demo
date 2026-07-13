@@ -35,12 +35,10 @@ class ReflectiveCardView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : LinearLayout(context, attrs, defStyleAttr) {
     private val body: FrameLayout
-    private val reflection: View
+    private val reflection: WaterReflectionView
     private val reflectionGap: View
-    private val reflectionBody: FrameLayout
     private val icon: ImageView
     private val title: TextView
-    private val reflectionTitle: TextView
     private var cardColor = Color.TRANSPARENT
 
     var onCardFocusChanged: ((Boolean) -> Unit)? = null
@@ -58,10 +56,8 @@ class ReflectiveCardView @JvmOverloads constructor(
         body = findViewById(R.id.card_body)
         reflection = findViewById(R.id.card_reflection)
         reflectionGap = findViewById(R.id.card_reflection_gap)
-        reflectionBody = findViewById(R.id.card_reflection_body)
         icon = findViewById(R.id.card_icon)
         title = findViewById(R.id.card_title)
-        reflectionTitle = findViewById(R.id.card_reflection_title)
 
         setOnFocusChangeListener { _, hasFocus ->
             updateFocusAppearance(hasFocus)
@@ -73,15 +69,16 @@ class ReflectiveCardView @JvmOverloads constructor(
         cardColor = card.color
         icon.setImageResource(card.iconRes)
         title.text = card.title
-        reflectionTitle.text = card.title
         contentDescription = card.title
 
         val bodyHeight = resources.getDimensionPixelSize(bodyHeightRes)
         body.layoutParams = body.layoutParams.apply { height = bodyHeight }
-        reflectionGap.visibility = if (card.tier.showsReflection) View.VISIBLE else View.GONE
-        reflection.visibility = if (card.tier.showsReflection) View.VISIBLE else View.GONE
+        val reflectionVisibility = if (card.tier.showsReflection) View.VISIBLE else View.GONE
+        reflectionGap.visibility = reflectionVisibility
+        reflection.visibility = reflectionVisibility
         applyTier(card.tier)
         updateBackgrounds(hasFocus())
+        reflection.setSourceView(if (card.tier.showsReflection) body else null)
     }
 
     private fun applyTier(tier: HomeCardTier) {
@@ -131,7 +128,6 @@ class ReflectiveCardView @JvmOverloads constructor(
 
     private fun updateBackgrounds(hasFocus: Boolean) {
         body.background = cardBackground(hasFocus)
-        reflectionBody.background = cardBackground(hasFocus)
     }
 
     private fun cardBackground(hasFocus: Boolean) = GradientDrawable().apply {
