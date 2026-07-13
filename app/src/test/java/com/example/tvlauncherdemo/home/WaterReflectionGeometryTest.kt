@@ -49,4 +49,32 @@ class WaterReflectionGeometryTest {
         assertTrue(kotlin.math.abs(firstPhase) <= 5f)
         assertTrue(kotlin.math.abs(secondPhase) <= 5f)
     }
+
+    @Test
+    fun `waterline opacity changes with phase without becoming harsh`() {
+        val firstPhase = WaterReflectionGeometry.waterlineAlpha(
+            centerY = 18f,
+            reflectionHeight = 88,
+            phase = 0f,
+        )
+        val secondPhase = WaterReflectionGeometry.waterlineAlpha(
+            centerY = 18f,
+            reflectionHeight = 88,
+            phase = 1.2f,
+        )
+
+        assertNotEquals(firstPhase, secondPhase)
+        assertTrue(firstPhase in 214..255)
+        assertTrue(secondPhase in 214..255)
+    }
+
+    @Test
+    fun `crossfade frame alphas preserve total opacity`() {
+        assertEquals(255, WaterReflectionGeometry.frameAlpha(0f, incoming = false))
+        assertEquals(0, WaterReflectionGeometry.frameAlpha(0f, incoming = true))
+        assertEquals(128, WaterReflectionGeometry.frameAlpha(0.5f, incoming = false))
+        assertEquals(127, WaterReflectionGeometry.frameAlpha(0.5f, incoming = true))
+        assertEquals(0, WaterReflectionGeometry.frameAlpha(1f, incoming = false))
+        assertEquals(255, WaterReflectionGeometry.frameAlpha(1f, incoming = true))
+    }
 }

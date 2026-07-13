@@ -17,7 +17,6 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
-import kotlin.math.PI
 import kotlin.math.roundToInt
 
 class WaterReflectionView @JvmOverloads constructor(
@@ -47,17 +46,18 @@ class WaterReflectionView @JvmOverloads constructor(
     private val wavePadding = maxOffset.roundToInt() + 1
     private val sourceRect = Rect()
     private val destinationRect = RectF()
-    private var meshRows = 0
-    private var meshVertices = FloatArray(0)
+    private val frameCanvas = Canvas()
+    private val frameBitmaps = arrayOfNulls<Bitmap>(WATER_FRAME_COUNT)
+    private var strips = emptyList<ReflectionStrip>()
     private var sourceView: View? = null
     private var sourceBitmap: Bitmap? = null
     private var mirroredBitmap: Bitmap? = null
-    private var phase = 0f
+    private var frameBlend = 0f
     private var phaseFrame = -1
     private var reflectionFocused = false
     private var hostResumed = false
     private val rebuildReflection = Runnable { rebuildReflectionBitmap() }
-    private val waveAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+    private val waveAnimator = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
         duration = WAVE_PERIOD_MILLIS
         repeatCount = ValueAnimator.INFINITE
         interpolator = LinearInterpolator()
@@ -67,7 +67,7 @@ class WaterReflectionView @JvmOverloads constructor(
                 .coerceAtMost(WAVE_FRAME_COUNT - 1)
             if (nextFrame != phaseFrame) {
                 phaseFrame = nextFrame
-                phase = nextFrame.toFloat() / WAVE_FRAME_COUNT * TWO_PI
+                frameBlend = it.animatedValue as Float
                 invalidate()
             }
         }
@@ -136,8 +136,11 @@ class WaterReflectionView @JvmOverloads constructor(
 
     override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
         super.onSizeChanged(width, height, oldWidth, oldHeight)
-        meshRows = if (height > 0) (height + stripHeight - 1) / stripHeight else 0
-        meshVertices = if (meshRows > 0) FloatArray((meshRows + 1) * 4) else FloatArray(0)
+        strips = if (height > 0) {
+            WaterReflectionGeometry.createStrips(height, stripHeight)
+        } else {
+            emptyList()
+        }
         fadePaint.shader = if (height > 0) {
             LinearGradient(
                 0f,
@@ -156,36 +159,51 @@ class WaterReflectionView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val reflection = mirroredBitmap ?: return
+        val firstFrame = frameBitmaps[0] ?: return
         if (width <= 0 || height <= 0) return
+        val secondFrame = frameBitmaps[1]
+        wavePaint.alpha = WaterReflectionGeometry.frameAlpha(frameBlend, incoming = false)
+        canvas.drawBitmap(firstFrame, 0f, 0f, wavePaint)
+        if (secondFrame != null) {
+            val incomingAlpha = WaterReflectionGeometry.frameAlpha(frameBlend, incoming = true)
+            if (incomingAlpha > 0) {
+                wavePaint.alpha = incomingAlpha
+                canvas.drawBitmap(secondFrame, 0f, 0f, wavePaint)
+            }
+        }
+        wavePaint.alpha = 255
+    }
 
-        var row = 0
-        var vertexIndex = 0
-        while (row <= meshRows) {
-            val y = height * row.toFloat() / meshRows
+    private fun renderWaterFrame(frameIndex: Int, framePhase: Float) {
+        val reflection = mirroredBitmap ?: return
+        if (width <= 0 || height <= 0 || strips.isEmpty()) return
+
+        val target = obtainBitmap(frameBitmaps[frameIndex], width, height)
+        frameBitmaps[frameIndex] = target
+        frameCanvas.setBitmap(target)
+        target.eraseColor(Color.TRANSPARENT)
+        strips.forEach { strip ->
             val offset = WaterReflectionGeometry.horizontalOffset(
-                centerY = y,
+                centerY = strip.centerY,
                 reflectionHeight = height,
-                phase = phase,
+                phase = framePhase,
                 maxOffset = maxOffset,
             )
-            meshVertices[vertexIndex] = -wavePadding + offset
-            meshVertices[vertexIndex + 1] = y
-            meshVertices[vertexIndex + 2] = width + wavePadding + offset
-            meshVertices[vertexIndex + 3] = y
-            vertexIndex += 4
-            row++
+            sourceRect.set(0, strip.top, reflection.width, strip.bottom)
+            destinationRect.set(
+                -wavePadding + offset,
+                strip.top.toFloat(),
+                width + wavePadding + offset,
+                strip.bottom.toFloat(),
+            )
+            wavePaint.alpha = WaterReflectionGeometry.waterlineAlpha(
+                centerY = strip.centerY,
+                reflectionHeight = height,
+                phase = framePhase,
+            )
+            frameCanvas.drawBitmap(reflection, sourceRect, destinationRect, wavePaint)
         }
-        canvas.drawBitmapMesh(
-            reflection,
-            1,
-            meshRows,
-            meshVertices,
-            0,
-            null,
-            0,
-            wavePaint,
-        )
+        wavePaint.alpha = 255
     }
 
     private fun rebuildReflectionBitmap() {
@@ -204,6 +222,8 @@ class WaterReflectionView @JvmOverloads constructor(
         mirroredImage.eraseColor(Color.TRANSPARENT)
         drawCompleteMirroredSource(sourceImage, mirroredImage)
         mirroredBitmap = mirroredImage
+        renderWaterFrame(frameIndex = 0, framePhase = 0f)
+        renderWaterFrame(frameIndex = 1, framePhase = SECOND_FRAME_PHASE)
         invalidate()
     }
 
@@ -244,7 +264,7 @@ class WaterReflectionView @JvmOverloads constructor(
         if (waveAnimator.isStarted) waveAnimator.cancel()
         if (resetPhase) {
             phaseFrame = -1
-            phase = 0f
+            frameBlend = 0f
             invalidate()
         }
     }
@@ -257,6 +277,8 @@ class WaterReflectionView @JvmOverloads constructor(
     }
 
     private fun releaseBitmaps() {
+        frameCanvas.setBitmap(null)
+        frameBitmaps.fill(null)
         sourceBitmap = null
         mirroredBitmap = null
     }
@@ -264,9 +286,10 @@ class WaterReflectionView @JvmOverloads constructor(
     private companion object {
         const val WAVE_PERIOD_MILLIS = 2_800L
         const val WAVE_FRAME_COUNT = 42
+        const val WATER_FRAME_COUNT = 2
+        const val SECOND_FRAME_PHASE = 2.1f
         const val FOCUS_ANIMATION_MILLIS = 150L
         const val UNFOCUSED_ALPHA = 0.58f
         const val FOCUSED_ALPHA = 0.72f
-        const val TWO_PI = (PI * 2.0).toFloat()
     }
 }
