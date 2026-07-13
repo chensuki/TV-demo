@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="home_content_padding_horizontal">64dp</dimen>
-    <dimen name="home_content_padding_vertical">24dp</dimen>
+    <dimen name="home_content_padding_top">24dp</dimen>
+    <dimen name="home_content_padding_bottom">5dp</dimen>
+    <dimen name="home_top_spacer_height">16dp</dimen>
     <dimen name="status_bar_height">42dp</dimen>
-    <dimen name="status_icon_size">22dp</dimen>
+    <dimen name="status_icon_size">16dp</dimen>
+    <dimen name="status_icon_gap">12dp</dimen>
+    <dimen name="status_separator_height">24dp</dimen>
+    <dimen name="status_separator_margin">18dp</dimen>
+    <dimen name="status_time_margin">18dp</dimen>
+    <dimen name="status_date_text_size">15sp</dimen>
+    <dimen name="status_time_text_size">25sp</dimen>
     <dimen name="home_card_gap">20dp</dimen>
-    <dimen name="home_row_gap">20dp</dimen>
+    <dimen name="home_row_gap">13dp</dimen>
     <dimen name="home_top_card_body_height">218dp</dimen>
     <dimen name="home_bottom_card_body_height">120dp</dimen>
     <dimen name="home_reflection_gap">3dp</dimen>
-    <dimen name="home_reflection_height">88dp</dimen>
-    <dimen name="home_card_corner_radius">14dp</dimen>
-    <dimen name="home_card_focus_stroke">3dp</dimen>
+    <dimen name="home_reflection_height">94dp</dimen>
+    <dimen name="home_card_corner_radius">11dp</dimen>
+    <dimen name="home_card_focus_stroke">2dp</dimen>
     <dimen name="home_card_elevation">10dp</dimen>
     <dimen name="home_brand_icon_size">112dp</dimen>
     <dimen name="home_function_icon_size">50dp</dimen>
@@ -19,6 +27,8 @@
     <dimen name="home_function_icon_bottom_margin">24dp</dimen>
     <dimen name="home_brand_title_height">42dp</dimen>
     <dimen name="home_function_title_height">38dp</dimen>
+    <dimen name="home_brand_title_text_size">18sp</dimen>
+    <dimen name="home_function_title_text_size">16sp</dimen>
     <dimen name="app_list_content_padding_horizontal">64dp</dimen>
     <dimen name="app_list_content_padding_vertical">24dp</dimen>
     <dimen name="app_list_grid_focus_padding">8dp</dimen>

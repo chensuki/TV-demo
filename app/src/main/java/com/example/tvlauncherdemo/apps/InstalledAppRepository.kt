@@ -1,11 +1,13 @@
 package com.example.tvlauncherdemo.apps
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.appcompat.content.res.AppCompatResources
 import com.example.tvlauncherdemo.R
 
 class InstalledAppRepository(
@@ -14,51 +16,63 @@ class InstalledAppRepository(
 ) {
     constructor(context: Context) : this(
         packageManager = context.packageManager,
-        fallbackIcon = requireNotNull(context.getDrawable(R.drawable.ic_default_app)),
+        fallbackIcon = requireNotNull(
+            AppCompatResources.getDrawable(context, R.drawable.ic_default_app),
+        ),
     )
 
     fun loadLaunchableApps(): List<InstalledApp> {
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val resolveInfos = try {
-            queryLauncherActivities(launcherIntent)
-        } catch (_: SecurityException) {
-            return emptyList()
-        } catch (_: RuntimeException) {
-            return emptyList()
-        }
-
-        val descriptors = mutableListOf<AppDescriptor>()
-        val firstResolveInfoByComponent = linkedMapOf<String, ResolveInfo>()
-        resolveInfos.forEach { resolveInfo ->
-            val descriptor = try {
-                val activityInfo = resolveInfo.activityInfo
-                AppDescriptor(
-                    label = resolveInfo.loadLabel(packageManager)?.toString().orEmpty(),
-                    packageName = activityInfo.packageName.orEmpty(),
-                    activityName = activityInfo.name.orEmpty(),
+        val firstCandidateByComponent = linkedMapOf<String, LaunchCandidate>()
+        LauncherQueryPolicy.categories.forEach { category ->
+            queryCategory(category).forEach resolveInfoLoop@{ resolveInfo ->
+                val descriptor = resolveInfo.toDescriptor() ?: return@resolveInfoLoop
+                firstCandidateByComponent.putIfAbsent(
+                    descriptor.componentKey,
+                    LaunchCandidate(descriptor, resolveInfo, category),
                 )
-            } catch (_: SecurityException) {
-                return@forEach
-            } catch (_: RuntimeException) {
-                return@forEach
             }
-
-            descriptors += descriptor
-            firstResolveInfoByComponent.putIfAbsent(descriptor.componentKey, resolveInfo)
         }
 
-        return AppOrdering.normalize(descriptors).map { descriptor ->
-            val icon = try {
-                firstResolveInfoByComponent[descriptor.componentKey]
-                    ?.loadIcon(packageManager)
-                    ?: fallbackIcon
-            } catch (_: SecurityException) {
-                fallbackIcon
-            } catch (_: RuntimeException) {
-                fallbackIcon
+        return AppOrdering.normalize(firstCandidateByComponent.values.map { it.descriptor })
+            .mapNotNull { descriptor ->
+                val candidate = firstCandidateByComponent[descriptor.componentKey] ?: return@mapNotNull null
+                InstalledApp(
+                    descriptor = descriptor,
+                    icon = candidate.loadIcon(),
+                    launchIntent = Intent(Intent.ACTION_MAIN)
+                        .addCategory(candidate.category)
+                        .setComponent(ComponentName(descriptor.packageName, descriptor.activityName)),
+                )
             }
-            InstalledApp(descriptor, icon)
-        }
+    }
+
+    private fun queryCategory(category: String): List<ResolveInfo> = try {
+        queryLauncherActivities(Intent(Intent.ACTION_MAIN).addCategory(category))
+    } catch (_: SecurityException) {
+        emptyList()
+    } catch (_: RuntimeException) {
+        emptyList()
+    }
+
+    private fun ResolveInfo.toDescriptor(): AppDescriptor? = try {
+        val info = activityInfo
+        AppDescriptor(
+            label = loadLabel(packageManager)?.toString().orEmpty(),
+            packageName = info.packageName.orEmpty(),
+            activityName = info.name.orEmpty(),
+        )
+    } catch (_: SecurityException) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    private fun LaunchCandidate.loadIcon(): Drawable = try {
+        resolveInfo.loadIcon(packageManager) ?: fallbackIcon
+    } catch (_: SecurityException) {
+        fallbackIcon
+    } catch (_: RuntimeException) {
+        fallbackIcon
     }
 
     private fun queryLauncherActivities(intent: Intent): List<ResolveInfo> =
@@ -74,4 +88,10 @@ class InstalledAppRepository(
     @Suppress("DEPRECATION")
     private fun queryLauncherActivitiesLegacy(intent: Intent): List<ResolveInfo> =
         packageManager.queryIntentActivities(intent, 0)
+
+    private data class LaunchCandidate(
+        val descriptor: AppDescriptor,
+        val resolveInfo: ResolveInfo,
+        val category: String,
+    )
 }

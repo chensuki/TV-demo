@@ -1,20 +1,23 @@
 package com.example.tvlauncherdemo.home
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.RenderEffect
 import android.graphics.Shader
-import android.os.Build
 import android.util.AttributeSet
 import android.view.View
-import kotlin.math.max
+import android.view.animation.LinearInterpolator
+import kotlin.math.PI
 import kotlin.math.roundToInt
 
 class WaterReflectionView @JvmOverloads constructor(
@@ -23,41 +26,59 @@ class WaterReflectionView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
     private val density = resources.displayMetrics.density
-    private val snapshotPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val outputPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+    private val snapshotPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
         colorFilter = ColorMatrixColorFilter(
             ColorMatrix(
                 floatArrayOf(
-                    0.82f, 0.04f, 0.04f, 0f, 0f,
-                    0.03f, 0.84f, 0.03f, 0f, 2f,
-                    0.03f, 0.07f, 0.92f, 0f, 5f,
+                    0.80f, 0.04f, 0.04f, 0f, 0f,
+                    0.03f, 0.82f, 0.03f, 0f, 1f,
+                    0.03f, 0.07f, 0.90f, 0f, 4f,
                     0f, 0f, 0f, 1f, 0f,
                 ),
             ),
         )
     }
-    private val stripHeight = max(1, density.roundToInt())
-    private val maxOffset = 3.4f * density
+    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+    }
+    private val stripHeight = 4
+    private val maxOffset = 3.5f * density
+    private val wavePadding = maxOffset.roundToInt() + 1
     private val sourceRect = Rect()
     private val destinationRect = RectF()
+    private var meshRows = 0
+    private var meshVertices = FloatArray(0)
     private var sourceView: View? = null
     private var sourceBitmap: Bitmap? = null
     private var mirroredBitmap: Bitmap? = null
-    private var reflectionBitmap: Bitmap? = null
+    private var phase = 0f
+    private var phaseFrame = -1
+    private var reflectionFocused = false
+    private var hostResumed = false
     private val rebuildReflection = Runnable { rebuildReflectionBitmap() }
+    private val waveAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = WAVE_PERIOD_MILLIS
+        repeatCount = ValueAnimator.INFINITE
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            val nextFrame = (animatedFraction * WAVE_FRAME_COUNT)
+                .toInt()
+                .coerceAtMost(WAVE_FRAME_COUNT - 1)
+            if (nextFrame != phaseFrame) {
+                phaseFrame = nextFrame
+                phase = nextFrame.toFloat() / WAVE_FRAME_COUNT * TWO_PI
+                invalidate()
+            }
+        }
+    }
+
+    internal val isWaveAnimationRunning: Boolean
+        get() = waveAnimator.isRunning
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setRenderEffect(
-                RenderEffect.createBlurEffect(
-                    0.7f * density,
-                    0.35f * density,
-                    Shader.TileMode.DECAL,
-                ),
-            )
-        }
+        alpha = UNFOCUSED_ALPHA
     }
 
     fun setSourceView(source: View?) {
@@ -75,36 +96,101 @@ class WaterReflectionView @JvmOverloads constructor(
         post(rebuildReflection)
     }
 
+    fun setFocusedReflection(focused: Boolean) {
+        if (reflectionFocused == focused) return
+        reflectionFocused = focused
+        animate().cancel()
+        animate()
+            .alpha(if (focused) FOCUSED_ALPHA else UNFOCUSED_ALPHA)
+            .setDuration(FOCUS_ANIMATION_MILLIS)
+            .start()
+        if (!focused) {
+            stopWave(resetPhase = true)
+        } else {
+            updateWaveAnimation()
+        }
+    }
+
+    fun onHostResume() {
+        hostResumed = true
+        updateWaveAnimation()
+    }
+
+    fun onHostPause() {
+        hostResumed = false
+        stopWave(resetPhase = false)
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (sourceView != null) refreshSource()
+        updateWaveAnimation()
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(rebuildReflection)
+        stopWave(resetPhase = false)
         releaseBitmaps()
         super.onDetachedFromWindow()
     }
 
     override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
         super.onSizeChanged(width, height, oldWidth, oldHeight)
+        meshRows = if (height > 0) (height + stripHeight - 1) / stripHeight else 0
+        meshVertices = if (meshRows > 0) FloatArray((meshRows + 1) * 4) else FloatArray(0)
+        fadePaint.shader = if (height > 0) {
+            LinearGradient(
+                0f,
+                0f,
+                0f,
+                height.toFloat(),
+                intArrayOf(Color.WHITE, 0xE6FFFFFF.toInt(), Color.TRANSPARENT),
+                floatArrayOf(0f, 0.18f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        } else {
+            null
+        }
         if (sourceView != null) refreshSource()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        reflectionBitmap?.let { canvas.drawBitmap(it, 0f, 0f, outputPaint) }
+        val reflection = mirroredBitmap ?: return
+        if (width <= 0 || height <= 0) return
+
+        var row = 0
+        var vertexIndex = 0
+        while (row <= meshRows) {
+            val y = height * row.toFloat() / meshRows
+            val offset = WaterReflectionGeometry.horizontalOffset(
+                centerY = y,
+                reflectionHeight = height,
+                phase = phase,
+                maxOffset = maxOffset,
+            )
+            meshVertices[vertexIndex] = -wavePadding + offset
+            meshVertices[vertexIndex + 1] = y
+            meshVertices[vertexIndex + 2] = width + wavePadding + offset
+            meshVertices[vertexIndex + 3] = y
+            vertexIndex += 4
+            row++
+        }
+        canvas.drawBitmapMesh(
+            reflection,
+            1,
+            meshRows,
+            meshVertices,
+            0,
+            null,
+            0,
+            wavePaint,
+        )
     }
 
     private fun rebuildReflectionBitmap() {
         val source = sourceView ?: return
-        if (
-            !isAttachedToWindow ||
-            source.width <= 0 ||
-            source.height < height ||
-            width <= 0 ||
-            height <= 0
-        ) {
+        if (!isAttachedToWindow || source.width <= 0 || source.height <= 0 || width <= 0 || height <= 0) {
             return
         }
 
@@ -113,84 +199,74 @@ class WaterReflectionView @JvmOverloads constructor(
         source.draw(Canvas(sourceImage))
         sourceBitmap = sourceImage
 
-        val mirroredImage = obtainBitmap(mirroredBitmap, width, height)
+        val reflectionWidth = width + wavePadding * 2
+        val mirroredImage = obtainBitmap(mirroredBitmap, reflectionWidth, height)
         mirroredImage.eraseColor(Color.TRANSPARENT)
-        drawMirroredSource(sourceImage, mirroredImage)
+        drawCompleteMirroredSource(sourceImage, mirroredImage)
         mirroredBitmap = mirroredImage
-
-        val reflectionImage = obtainBitmap(reflectionBitmap, width, height)
-        reflectionImage.eraseColor(Color.TRANSPARENT)
-        drawWaterSurface(mirroredImage, reflectionImage)
-        reflectionBitmap = reflectionImage
         invalidate()
     }
 
-    private fun drawMirroredSource(source: Bitmap, target: Bitmap) {
-        val sampleHeight = WaterReflectionGeometry.sourceSampleHeight(
-            sourceHeight = source.height,
-            reflectionHeight = target.height,
-            sampleRatio = SOURCE_SAMPLE_RATIO,
+    private fun drawCompleteMirroredSource(source: Bitmap, target: Bitmap) {
+        sourceRect.set(0, 0, source.width, WaterReflectionGeometry.sourceSampleHeight(source.height))
+        destinationRect.set(
+            wavePadding.toFloat(),
+            0f,
+            (target.width - wavePadding).toFloat(),
+            target.height.toFloat(),
         )
-        sourceRect.set(0, source.height - sampleHeight, source.width, source.height)
-        destinationRect.set(0f, 0f, target.width.toFloat(), target.height.toFloat())
 
-        Canvas(target).apply {
-            save()
-            scale(1f, -1f, target.width / 2f, target.height / 2f)
-            drawBitmap(source, sourceRect, destinationRect, snapshotPaint)
-            restore()
+        val targetCanvas = Canvas(target)
+        targetCanvas.save()
+        targetCanvas.scale(1f, -1f, target.width / 2f, target.height / 2f)
+        targetCanvas.drawBitmap(source, sourceRect, destinationRect, snapshotPaint)
+        targetCanvas.restore()
+        targetCanvas.drawRect(
+            0f,
+            0f,
+            target.width.toFloat(),
+            target.height.toFloat(),
+            fadePaint,
+        )
+    }
+
+    private fun updateWaveAnimation() {
+        val shouldAnimate = reflectionFocused && hostResumed &&
+            isAttachedToWindow && visibility == VISIBLE && sourceView != null
+        if (shouldAnimate) {
+            if (!waveAnimator.isStarted) waveAnimator.start()
+        } else {
+            stopWave(resetPhase = false)
         }
     }
 
-    private fun drawWaterSurface(source: Bitmap, target: Bitmap) {
-        val strips = WaterReflectionGeometry.createStrips(
-            reflectionHeight = target.height,
-            stripHeight = stripHeight,
-            maxOffset = maxOffset,
-        )
-
-        val canvas = Canvas(target)
-        strips.forEach { strip ->
-            sourceRect.set(
-                0,
-                strip.top,
-                source.width,
-                strip.bottom,
-            )
-            destinationRect.set(
-                strip.horizontalOffset,
-                strip.top.toFloat(),
-                target.width + strip.horizontalOffset,
-                strip.bottom.toFloat(),
-            )
-            wavePaint.alpha = strip.alpha
-            canvas.drawBitmap(source, sourceRect, destinationRect, wavePaint)
+    private fun stopWave(resetPhase: Boolean) {
+        if (waveAnimator.isStarted) waveAnimator.cancel()
+        if (resetPhase) {
+            phaseFrame = -1
+            phase = 0f
+            invalidate()
         }
     }
 
     private fun obtainBitmap(bitmap: Bitmap?, width: Int, height: Int): Bitmap {
-        if (
-            bitmap != null &&
-            !bitmap.isRecycled &&
-            bitmap.width == width &&
-            bitmap.height == height
-        ) {
+        if (bitmap != null && !bitmap.isRecycled && bitmap.width == width && bitmap.height == height) {
             return bitmap
         }
-        bitmap?.recycle()
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     }
 
     private fun releaseBitmaps() {
-        sourceBitmap?.recycle()
-        mirroredBitmap?.recycle()
-        reflectionBitmap?.recycle()
         sourceBitmap = null
         mirroredBitmap = null
-        reflectionBitmap = null
     }
 
     private companion object {
-        const val SOURCE_SAMPLE_RATIO = 1.55f
+        const val WAVE_PERIOD_MILLIS = 2_800L
+        const val WAVE_FRAME_COUNT = 42
+        const val FOCUS_ANIMATION_MILLIS = 150L
+        const val UNFOCUSED_ALPHA = 0.58f
+        const val FOCUSED_ALPHA = 0.72f
+        const val TWO_PI = (PI * 2.0).toFloat()
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,7 +15,6 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
-import androidx.core.graphics.ColorUtils
 import com.example.tvlauncherdemo.R
 
 enum class HomeCardTier(val showsReflection: Boolean) {
@@ -35,6 +35,8 @@ class ReflectiveCardView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : LinearLayout(context, attrs, defStyleAttr) {
     private val body: FrameLayout
+    private val content: FrameLayout
+    private val focusBorder: View
     private val reflection: WaterReflectionView
     private val reflectionGap: View
     private val icon: ImageView
@@ -54,6 +56,9 @@ class ReflectiveCardView @JvmOverloads constructor(
 
         LayoutInflater.from(context).inflate(R.layout.view_reflective_card, this, true)
         body = findViewById(R.id.card_body)
+        content = findViewById(R.id.card_content)
+        content.clipToOutline = true
+        focusBorder = findViewById(R.id.card_focus_border)
         reflection = findViewById(R.id.card_reflection)
         reflectionGap = findViewById(R.id.card_reflection_gap)
         icon = findViewById(R.id.card_icon)
@@ -77,9 +82,14 @@ class ReflectiveCardView @JvmOverloads constructor(
         reflectionGap.visibility = reflectionVisibility
         reflection.visibility = reflectionVisibility
         applyTier(card.tier)
-        updateBackgrounds(hasFocus())
-        reflection.setSourceView(if (card.tier.showsReflection) body else null)
+        updateCardLayers()
+        reflection.setSourceView(if (card.tier.showsReflection) content else null)
+        reflection.setFocusedReflection(hasFocus())
     }
+
+    fun onHostResume() = reflection.onHostResume()
+
+    fun onHostPause() = reflection.onHostPause()
 
     private fun applyTier(tier: HomeCardTier) {
         val iconSize = resources.getDimensionPixelSize(
@@ -110,7 +120,14 @@ class ReflectiveCardView @JvmOverloads constructor(
             bottomMargin = iconBottomMargin
         }
         title.layoutParams = title.layoutParams.apply { height = titleHeight }
-        title.textSize = if (tier == HomeCardTier.BRAND) 18f else 16f
+        val titleTextSize = resources.getDimension(
+            if (tier == HomeCardTier.BRAND) {
+                R.dimen.home_brand_title_text_size
+            } else {
+                R.dimen.home_function_title_text_size
+            },
+        )
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, titleTextSize)
     }
 
     private fun updateFocusAppearance(hasFocus: Boolean) {
@@ -123,24 +140,29 @@ class ReflectiveCardView @JvmOverloads constructor(
             )
             .setDuration(150L)
             .start()
-        updateBackgrounds(hasFocus)
+        focusBorder.visibility = if (hasFocus) View.VISIBLE else View.INVISIBLE
+        reflection.setFocusedReflection(hasFocus)
     }
 
-    private fun updateBackgrounds(hasFocus: Boolean) {
-        body.background = cardBackground(hasFocus)
+    private fun updateCardLayers() {
+        content.background = cardBackground(cardColor)
+        focusBorder.background = focusBorderBackground()
+        focusBorder.visibility = if (hasFocus()) View.VISIBLE else View.INVISIBLE
     }
 
-    private fun cardBackground(hasFocus: Boolean) = GradientDrawable().apply {
+    private fun cardBackground(@ColorInt color: Int) = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        setColor(
-            if (hasFocus) ColorUtils.blendARGB(cardColor, Color.WHITE, 0.06f) else cardColor,
-        )
+        setColor(color)
         cornerRadius = resources.getDimension(R.dimen.home_card_corner_radius)
-        if (hasFocus) {
-            setStroke(
-                resources.getDimensionPixelSize(R.dimen.home_card_focus_stroke),
-                Color.WHITE,
-            )
-        }
+    }
+
+    private fun focusBorderBackground() = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(Color.TRANSPARENT)
+        cornerRadius = resources.getDimension(R.dimen.home_card_corner_radius)
+        setStroke(
+            resources.getDimensionPixelSize(R.dimen.home_card_focus_stroke),
+            Color.WHITE,
+        )
     }
 }

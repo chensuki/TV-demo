@@ -12,6 +12,7 @@ import com.example.tvlauncherdemo.home.HomeCardTier
 import com.example.tvlauncherdemo.home.HomeFocusGraph
 import com.example.tvlauncherdemo.home.ReflectiveCardView
 import com.example.tvlauncherdemo.input.ConfirmKeyPolicy
+import com.example.tvlauncherdemo.input.HomeInputPolicy
 import com.example.tvlauncherdemo.input.RepeatActionGuard
 
 class MainActivity : AppCompatActivity() {
@@ -40,9 +41,15 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         confirmGuard.reset()
+        cards.forEach(ReflectiveCardView::onHostResume)
         cards.getOrNull(lastFocusedIndex)?.post {
             cards.getOrNull(lastFocusedIndex)?.requestFocus()
         }
+    }
+
+    override fun onPause() {
+        cards.forEach(ReflectiveCardView::onHostPause)
+        super.onPause()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -51,19 +58,31 @@ class MainActivity : AppCompatActivity() {
         }
 
         val currentIndex = cards.indexOf(currentFocus)
-        if (currentIndex == -1) {
-            return super.dispatchKeyEvent(event)
+        if (
+            HomeInputPolicy.shouldOpenAllApps(
+                action = event.action,
+                keyCode = event.keyCode,
+                repeatCount = event.repeatCount,
+                focusedIndex = currentIndex,
+            )
+        ) {
+            openAppListIfAllowed()
+            return true
         }
-
-        directionFor(event.keyCode)?.let { direction ->
-            cards[HomeFocusGraph.move(currentIndex, direction)].requestFocus()
+        if (event.keyCode == KeyEvent.KEYCODE_MENU) {
+            return true
+        }
+        if (
+            currentIndex == HomeInputPolicy.MY_APPS_INDEX &&
+            ConfirmKeyPolicy.isConfirmKey(event.keyCode)
+        ) {
             return true
         }
 
-        if (ConfirmKeyPolicy.isConfirmKey(event.keyCode)) {
-            if (confirmGuard.tryAcquire(SystemClock.elapsedRealtime())) {
-                openAppList()
-            }
+        if (currentIndex == -1) return super.dispatchKeyEvent(event)
+
+        directionFor(event.keyCode)?.let { direction ->
+            cards[HomeFocusGraph.move(currentIndex, direction)].requestFocus()
             return true
         }
 
@@ -93,6 +112,9 @@ class MainActivity : AppCompatActivity() {
             view.onCardFocusChanged = { hasFocus ->
                 if (hasFocus) lastFocusedIndex = index
             }
+        }
+        cards[HomeInputPolicy.MY_APPS_INDEX].setOnClickListener {
+            openAppListIfAllowed()
         }
     }
 
@@ -134,5 +156,9 @@ class MainActivity : AppCompatActivity() {
         startActivity(
             Intent().setClassName(packageName, "$packageName.apps.AppListActivity"),
         )
+    }
+
+    private fun openAppListIfAllowed() {
+        if (confirmGuard.tryAcquire(SystemClock.elapsedRealtime())) openAppList()
     }
 }

@@ -1,7 +1,6 @@
 package com.example.tvlauncherdemo.apps
 
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -91,16 +90,15 @@ class AppListActivity : AppCompatActivity() {
     private fun launchApp(app: InstalledApp) {
         if (!launchGuard.tryAcquire(SystemClock.elapsedRealtime())) return
 
-        val descriptor = app.descriptor
-        val intent = Intent(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_LAUNCHER)
-            .setComponent(ComponentName(descriptor.packageName, descriptor.activityName))
+        val intent = Intent(app.launchIntent)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.app_launch_failed, Toast.LENGTH_SHORT).show()
         } catch (_: SecurityException) {
+            Toast.makeText(this, R.string.app_launch_failed, Toast.LENGTH_SHORT).show()
+        } catch (_: RuntimeException) {
             Toast.makeText(this, R.string.app_launch_failed, Toast.LENGTH_SHORT).show()
         }
     }

@@ -16,9 +16,11 @@ class AppListAdapter(
     private val items = mutableListOf<InstalledApp>()
 
     fun replaceItems(newItems: List<InstalledApp>) {
+        val previousSize = items.size
         items.clear()
+        if (previousSize > 0) notifyItemRangeRemoved(0, previousSize)
         items.addAll(newItems)
-        notifyDataSetChanged()
+        if (newItems.isNotEmpty()) notifyItemRangeInserted(0, newItems.size)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {

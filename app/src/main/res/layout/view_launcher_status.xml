@@ -17,7 +17,7 @@
     <ImageView
         android:layout_width="@dimen/status_icon_size"
         android:layout_height="@dimen/status_icon_size"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="@dimen/status_icon_gap"
         android:alpha="0.72"
         android:contentDescription="@null"
         android:focusable="false"
@@ -25,9 +25,9 @@
 
     <View
         android:layout_width="1dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginEnd="18dp"
+        android:layout_height="@dimen/status_separator_height"
+        android:layout_marginStart="@dimen/status_separator_margin"
+        android:layout_marginEnd="@dimen/status_separator_margin"
         android:alpha="0.35"
         android:background="@color/white"
         android:focusable="false" />
@@ -39,16 +39,16 @@
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:textColor="@color/launcher_text_secondary"
-        android:textSize="15sp" />
+        android:textSize="@dimen/status_date_text_size" />
 
     <TextView
         android:id="@+id/status_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="18dp"
+        android:layout_marginStart="@dimen/status_time_margin"
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:textColor="@color/white"
-        android:textSize="25sp"
+        android:textSize="@dimen/status_time_text_size"
         android:textStyle="bold" />
 </merge>

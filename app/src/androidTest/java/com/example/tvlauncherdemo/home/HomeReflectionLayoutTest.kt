@@ -1,8 +1,11 @@
 package com.example.tvlauncherdemo.home
 
 import android.view.View
+import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.lifecycle.Lifecycle
 import com.example.tvlauncherdemo.MainActivity
 import com.example.tvlauncherdemo.R
 import org.junit.Assert.assertEquals
@@ -18,10 +21,17 @@ class HomeReflectionLayoutTest {
             scenario.onActivity { activity ->
                 val brandCard = activity.findViewById<View>(R.id.card_movies)
                 val reflection = brandCard.findViewById<View>(R.id.card_reflection)
+                val content = brandCard.findViewById<View>(R.id.card_content)
+                val focusBorder = brandCard.findViewById<View>(R.id.card_focus_border)
                 val expectedHeight = activity.resources.getDimensionPixelSize(
                     R.dimen.home_reflection_height,
                 )
                 assertEquals(expectedHeight, reflection.layoutParams.height)
+                assertEquals(content.parent, focusBorder.parent)
+                assertTrue(focusBorder.parent is ViewGroup)
+                assertTrue(focusBorder !== content)
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, reflection.importantForAccessibility)
+                assertTrue(!reflection.isFocusable && !reflection.isClickable)
 
                 val functionCard = activity.findViewById<View>(R.id.card_keystone)
                 val functionReflection = functionCard.findViewById<View>(R.id.card_reflection)
@@ -34,6 +44,40 @@ class HomeReflectionLayoutTest {
                 assertTrue(
                     reflectionLocation[1] + reflection.height < functionCardLocation[1],
                 )
+            }
+        }
+    }
+
+    @Test
+    fun onlyFocusedReflectionAnimatesAndLifecycleStopsIt() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var firstReflection: WaterReflectionView
+            lateinit var secondReflection: WaterReflectionView
+            scenario.onActivity { activity ->
+                val firstCard = activity.findViewById<View>(R.id.card_movies)
+                val secondCard = activity.findViewById<View>(R.id.card_youtube)
+                firstReflection = firstCard.findViewById(R.id.card_reflection)
+                secondReflection = secondCard.findViewById(R.id.card_reflection)
+
+                firstCard.requestFocus()
+                assertTrue(firstReflection.isWaveAnimationRunning)
+                assertTrue(!secondReflection.isWaveAnimationRunning)
+
+                secondCard.requestFocus()
+                assertTrue(!firstReflection.isWaveAnimationRunning)
+                assertTrue(secondReflection.isWaveAnimationRunning)
+            }
+
+            scenario.moveToState(Lifecycle.State.CREATED)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                assertTrue(!firstReflection.isWaveAnimationRunning)
+                assertTrue(!secondReflection.isWaveAnimationRunning)
+            }
+
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                assertTrue(!firstReflection.isWaveAnimationRunning)
+                assertTrue(secondReflection.isWaveAnimationRunning)
             }
         }
     }
