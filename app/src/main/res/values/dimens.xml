@@ -11,4 +11,13 @@
     <dimen name="home_card_focus_stroke">3dp</dimen>
     <dimen name="home_card_elevation">12dp</dimen>
     <dimen name="home_card_content_padding">12dp</dimen>
+    <dimen name="app_list_content_padding_horizontal">48dp</dimen>
+    <dimen name="app_list_content_padding_vertical">28dp</dimen>
+    <dimen name="app_list_grid_focus_padding">10dp</dimen>
+    <dimen name="app_list_item_height">142dp</dimen>
+    <dimen name="app_list_item_margin">7dp</dimen>
+    <dimen name="app_list_item_padding">12dp</dimen>
+    <dimen name="app_list_icon_size">72dp</dimen>
+    <dimen name="app_list_item_corner_radius">12dp</dimen>
+    <dimen name="app_list_item_focus_stroke">3dp</dimen>
 </resources>

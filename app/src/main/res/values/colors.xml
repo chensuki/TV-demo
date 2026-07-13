@@ -14,4 +14,6 @@
     <color name="card_signal">#FFD07A36</color>
     <color name="card_my_apps">#FF3E8C65</color>
     <color name="card_settings">#FF66728A</color>
+    <color name="app_item_background">#CC10213F</color>
+    <color name="app_item_background_focused">#FF1B3156</color>
 </resources>
