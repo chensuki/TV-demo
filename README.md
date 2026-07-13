@@ -22,12 +22,14 @@
 
 ## 构建与测试
 
-在项目根目录执行：
+在项目根目录先清理并构建 Debug APK，再运行单元测试：
 
 ```powershell
-./gradlew.bat --no-configuration-cache :app:testDebugUnitTest --rerun-tasks
 ./gradlew.bat --no-configuration-cache :app:clean :app:assembleDebug
+./gradlew.bat --no-configuration-cache :app:testDebugUnitTest --rerun-tasks
 ```
+
+该顺序可确保构建产物和测试报告在两条命令完成后同时保留。
 
 单元测试报告位于：
 
