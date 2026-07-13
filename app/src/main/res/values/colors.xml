@@ -2,18 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="launcher_background_top">#FF102958</color>
-    <color name="launcher_background_bottom">#FF061126</color>
-    <color name="launcher_text_secondary">#FFAAC0DF</color>
-    <color name="card_movies">#FF3269B1</color>
-    <color name="card_youtube">#FFC9434D</color>
-    <color name="card_play_store">#FF298F83</color>
-    <color name="card_browser">#FF4E74A8</color>
-    <color name="card_keystone">#FF8656A7</color>
-    <color name="card_miracast">#FF2C86A3</color>
-    <color name="card_signal">#FFD07A36</color>
-    <color name="card_my_apps">#FF3E8C65</color>
-    <color name="card_settings">#FF66728A</color>
-    <color name="app_item_background">#CC10213F</color>
-    <color name="app_item_background_focused">#FF1B3156</color>
+    <color name="launcher_background_center">#FF17457F</color>
+    <color name="launcher_background_edge">#FF061329</color>
+    <color name="launcher_text_secondary">#FFB7C8E2</color>
+    <color name="card_netflix">#FF090A0D</color>
+    <color name="card_youtube">#FFE7EAEE</color>
+    <color name="card_google_play">#FF2D785E</color>
+    <color name="card_chrome">#FF5B4A94</color>
+    <color name="card_function">#D91A3155</color>
+    <color name="home_title_strip">#A6000B1D</color>
+    <color name="app_item_background">#B5132A4B</color>
+    <color name="app_item_background_focused">#F2254675</color>
 </resources>

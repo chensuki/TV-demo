@@ -57,10 +57,10 @@ class AppListAdapter(
             itemView.setOnFocusChangeListener { view, hasFocus ->
                 view.animate().cancel()
                 view.animate()
-                    .scaleX(if (hasFocus) 1.06f else 1f)
-                    .scaleY(if (hasFocus) 1.06f else 1f)
+                    .scaleX(if (hasFocus) 1.05f else 1f)
+                    .scaleY(if (hasFocus) 1.05f else 1f)
                     .translationZ(if (hasFocus) view.resources.displayMetrics.density * 8f else 0f)
-                    .setDuration(140L)
+                    .setDuration(150L)
                     .start()
             }
         }

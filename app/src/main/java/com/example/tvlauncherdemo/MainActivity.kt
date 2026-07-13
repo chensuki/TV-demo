@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.tvlauncherdemo.home.Direction
 import com.example.tvlauncherdemo.home.HomeCard
+import com.example.tvlauncherdemo.home.HomeCardTier
 import com.example.tvlauncherdemo.home.HomeFocusGraph
 import com.example.tvlauncherdemo.home.ReflectiveCardView
 import com.example.tvlauncherdemo.input.ConfirmKeyPolicy
@@ -71,15 +72,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindCards() {
         val homeCards = listOf(
-            homeCard("M", R.string.home_card_movies, R.color.card_movies),
-            homeCard("YT", R.string.home_card_youtube, R.color.card_youtube),
-            homeCard("PS", R.string.home_card_play_store, R.color.card_play_store),
-            homeCard("WEB", R.string.home_card_browser, R.color.card_browser),
-            homeCard("KEY", R.string.home_card_keystone, R.color.card_keystone),
-            homeCard("CAST", R.string.home_card_miracast, R.color.card_miracast),
-            homeCard("TV", R.string.home_card_signal, R.color.card_signal),
-            homeCard("APP", R.string.home_card_my_apps, R.color.card_my_apps),
-            homeCard("SET", R.string.home_card_settings, R.color.card_settings),
+            brandCard(R.drawable.ic_brand_netflix, R.string.home_card_netflix, R.color.card_netflix),
+            brandCard(R.drawable.ic_brand_youtube, R.string.home_card_youtube, R.color.card_youtube),
+            brandCard(R.drawable.ic_brand_play_store, R.string.home_card_google_play, R.color.card_google_play),
+            brandCard(R.drawable.ic_brand_chrome, R.string.home_card_chrome, R.color.card_chrome),
+            functionCard(R.drawable.ic_function_keystone, R.string.home_card_keystone),
+            functionCard(R.drawable.ic_function_miracast, R.string.home_card_miracast),
+            functionCard(R.drawable.ic_function_signal, R.string.home_card_signal),
+            functionCard(R.drawable.ic_function_apps, R.string.home_card_my_apps),
+            functionCard(R.drawable.ic_function_settings, R.string.home_card_settings),
         )
 
         cards.zip(homeCards).forEachIndexed { index, (view, card) ->
@@ -95,10 +96,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun homeCard(symbol: String, titleRes: Int, colorRes: Int) = HomeCard(
-        symbol = symbol,
+    private fun homeCard(
+        iconRes: Int,
+        titleRes: Int,
+        colorRes: Int,
+        tier: HomeCardTier,
+    ) = HomeCard(
+        iconRes = iconRes,
         title = getString(titleRes),
         color = ContextCompat.getColor(this, colorRes),
+        tier = tier,
+    )
+
+    private fun brandCard(iconRes: Int, titleRes: Int, colorRes: Int) = homeCard(
+        iconRes = iconRes,
+        titleRes = titleRes,
+        colorRes = colorRes,
+        tier = HomeCardTier.BRAND,
+    )
+
+    private fun functionCard(iconRes: Int, titleRes: Int) = homeCard(
+        iconRes = iconRes,
+        titleRes = titleRes,
+        colorRes = R.color.card_function,
+        tier = HomeCardTier.FUNCTION,
     )
 
     private fun directionFor(keyCode: Int): Direction? = when (keyCode) {

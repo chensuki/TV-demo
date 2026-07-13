@@ -9,28 +9,17 @@
     android:paddingStart="@dimen/home_content_padding_horizontal"
     android:paddingTop="@dimen/home_content_padding_vertical"
     android:paddingEnd="@dimen/home_content_padding_horizontal"
-    android:paddingBottom="@dimen/home_content_padding_vertical">
+    android:paddingBottom="@dimen/home_content_padding_vertical"
+    android:weightSum="1">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="sans"
-        android:includeFontPadding="false"
-        android:text="@string/home_title"
-        android:textColor="@color/white"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+    <com.example.tvlauncherdemo.status.LauncherStatusView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/status_bar_height" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="18dp"
-        android:fontFamily="sans"
-        android:includeFontPadding="false"
-        android:text="@string/home_hint"
-        android:textColor="@color/launcher_text_secondary"
-        android:textSize="16sp" />
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.36" />
 
     <LinearLayout
         android:id="@+id/home_top_row"
@@ -116,4 +105,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.64" />
 </LinearLayout>

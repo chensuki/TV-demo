@@ -11,20 +11,25 @@
     android:paddingEnd="@dimen/app_list_content_padding_horizontal"
     android:paddingBottom="@dimen/app_list_content_padding_vertical">
 
+    <com.example.tvlauncherdemo.status.LauncherStatusView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/status_bar_height" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:text="@string/app_list_title"
         android:textColor="@color/white"
-        android:textSize="30sp"
+        android:textSize="27sp"
         android:textStyle="bold" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
         android:clipChildren="false"
         android:clipToPadding="false">
@@ -38,17 +43,17 @@
             android:orientation="vertical">
 
             <ProgressBar
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:indeterminateTint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/loading_apps"
                 android:textColor="@color/launcher_text_secondary"
-                android:textSize="18sp" />
+                android:textSize="17sp" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView

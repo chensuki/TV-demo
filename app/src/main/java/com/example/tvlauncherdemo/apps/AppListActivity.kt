@@ -106,6 +106,6 @@ class AppListActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val COLUMN_COUNT = 5
+        const val COLUMN_COUNT = 6
     }
 }
