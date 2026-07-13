@@ -80,3 +80,4 @@ jniLibs/
 /reports/
 
 .claude/
+.worktrees/
