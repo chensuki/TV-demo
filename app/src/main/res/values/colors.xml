@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="launcher_background_top">#FF102958</color>
+    <color name="launcher_background_bottom">#FF061126</color>
+    <color name="launcher_text_secondary">#FFAAC0DF</color>
+    <color name="card_movies">#FF3269B1</color>
+    <color name="card_youtube">#FFC9434D</color>
+    <color name="card_play_store">#FF298F83</color>
+    <color name="card_browser">#FF4E74A8</color>
+    <color name="card_keystone">#FF8656A7</color>
+    <color name="card_miracast">#FF2C86A3</color>
+    <color name="card_signal">#FFD07A36</color>
+    <color name="card_my_apps">#FF3E8C65</color>
+    <color name="card_settings">#FF66728A</color>
 </resources>

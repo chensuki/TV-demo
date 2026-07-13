@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">TVLauncherDemo</string>
+    <string name="home_title">Home</string>
+    <string name="home_hint">Use the directional keys to browse · Press OK to open apps</string>
+    <string name="home_card_movies">Movies</string>
+    <string name="home_card_youtube">YouTube</string>
+    <string name="home_card_play_store">Play Store</string>
+    <string name="home_card_browser">Browser</string>
+    <string name="home_card_keystone">Keystone</string>
+    <string name="home_card_miracast">Miracast</string>
+    <string name="home_card_signal">Signal</string>
+    <string name="home_card_my_apps">My Apps</string>
+    <string name="home_card_settings">Settings</string>
 </resources>

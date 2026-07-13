@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="home_content_padding_horizontal">48dp</dimen>
+    <dimen name="home_content_padding_vertical">28dp</dimen>
+    <dimen name="home_card_gap">16dp</dimen>
+    <dimen name="home_row_gap">18dp</dimen>
+    <dimen name="home_top_card_body_height">176dp</dimen>
+    <dimen name="home_bottom_card_body_height">118dp</dimen>
+    <dimen name="home_reflection_height">34dp</dimen>
+    <dimen name="home_card_corner_radius">12dp</dimen>
+    <dimen name="home_card_focus_stroke">3dp</dimen>
+    <dimen name="home_card_elevation">12dp</dimen>
+    <dimen name="home_card_content_padding">12dp</dimen>
+</resources>
