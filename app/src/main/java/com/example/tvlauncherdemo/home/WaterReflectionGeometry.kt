@@ -1,9 +1,8 @@
 package com.example.tvlauncherdemo.home
 
-import kotlin.math.PI
-import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.min
-import kotlin.math.roundToInt
+import kotlin.math.pow
 import kotlin.math.sin
 
 data class ReflectionStrip(
@@ -13,16 +12,21 @@ data class ReflectionStrip(
 )
 
 object WaterReflectionGeometry {
-    fun createStrips(
-        reflectionHeight: Int,
-        stripHeight: Int,
-    ): List<ReflectionStrip> {
+    private const val PRIMARY_FREQUENCY = 0.105f
+    private const val SECONDARY_FREQUENCY = 0.041f
+
+    fun createAdaptiveStrips(reflectionHeight: Int): List<ReflectionStrip> {
         require(reflectionHeight > 0)
-        require(stripHeight > 0)
 
         return buildList {
             var top = 0
             while (top < reflectionHeight) {
+                val depthRatio = top / reflectionHeight.toFloat()
+                val stripHeight = when {
+                    depthRatio < 0.25f -> 1
+                    depthRatio < 0.65f -> 2
+                    else -> 3
+                }
                 val bottom = min(top + stripHeight, reflectionHeight)
                 add(ReflectionStrip(top, bottom, (top + bottom) / 2f))
                 top = bottom
@@ -35,41 +39,73 @@ object WaterReflectionGeometry {
         return sourceHeight
     }
 
+    fun stableNoise(sourceY: Float): Float {
+        val raw = sin(sourceY * 12.9898f) * 43_758.5453f
+        val fractionalPart = raw - floor(raw)
+        return fractionalPart * 2f - 1f
+    }
+
+    fun depthFactor(depthRatio: Float): Float =
+        0.25f + depthRatio.coerceIn(0f, 1f) * 0.75f
+
     fun horizontalOffset(
-        centerY: Float,
+        sourceY: Float,
         reflectionHeight: Int,
         phase: Float,
-        maxOffset: Float,
+        amplitude1: Float,
+        amplitude2: Float,
+        noiseAmplitude: Float,
     ): Float {
         require(reflectionHeight > 0)
-        require(maxOffset >= 0f)
+        require(amplitude1 >= 0f)
+        require(amplitude2 >= 0f)
+        require(noiseAmplitude >= 0f)
 
-        val progress = (centerY / reflectionHeight).coerceIn(0f, 1f)
-        val primary = sin(progress * PI.toFloat() * 10f + phase)
-        val detail = sin(progress * PI.toFloat() * 31f - phase * 0.72f)
-        val normalizedWave = (primary + detail * 0.32f) / 1.32f
-        val offset = normalizedWave * maxOffset * (0.42f + progress * 0.58f)
-        return if (abs(offset) < 0.001f) 0f else offset
+        val depthRatio = (sourceY / reflectionHeight).coerceIn(0f, 1f)
+        val combinedWave =
+            sin(sourceY * PRIMARY_FREQUENCY + phase) * amplitude1 +
+                sin(sourceY * SECONDARY_FREQUENCY - phase * 0.7f) * amplitude2 +
+                stableNoise(sourceY) * noiseAmplitude
+        return combinedWave * depthFactor(depthRatio)
     }
 
-    fun waterlineAlpha(
-        centerY: Float,
-        reflectionHeight: Int,
-        phase: Float,
-    ): Int {
-        require(reflectionHeight > 0)
+    fun horizontalEdgeAlpha(
+        x: Float,
+        width: Float,
+        fadeFraction: Float,
+    ): Float {
+        require(width > 0f)
+        require(fadeFraction in 0f..0.5f)
 
-        val progress = (centerY / reflectionHeight).coerceIn(0f, 1f)
-        val shimmer = (sin(progress * PI.toFloat() * 33f + phase * 1.3f) + 1f) / 2f
-        return (MIN_WATERLINE_ALPHA + shimmer * WATERLINE_ALPHA_RANGE).roundToInt()
+        val edgeWidth = width * fadeFraction
+        if (edgeWidth == 0f) return 1f
+        return min(x / edgeWidth, (width - x) / edgeWidth).coerceIn(0f, 1f)
     }
 
-    fun frameAlpha(progress: Float, incoming: Boolean): Int {
-        val incomingAlpha = (progress.coerceIn(0f, 1f) * MAX_ALPHA).toInt()
-        return if (incoming) incomingAlpha else MAX_ALPHA - incomingAlpha
+    fun sourceYForReflectionY(
+        reflectionY: Float,
+        reflectionHeight: Float,
+        sourceHeight: Float,
+        preservedTopHeight: Float,
+    ): Float {
+        require(reflectionHeight > 0f)
+        require(sourceHeight >= reflectionHeight)
+        require(preservedTopHeight in 0f..reflectionHeight)
+
+        val destinationY = reflectionY.coerceIn(0f, reflectionHeight)
+        if (destinationY <= preservedTopHeight || preservedTopHeight == reflectionHeight) {
+            return destinationY
+        }
+
+        val destinationDepth = reflectionHeight - preservedTopHeight
+        val sourceDepth = sourceHeight - preservedTopHeight
+        val depthRatio = (destinationY - preservedTopHeight) / destinationDepth
+        val linearWeight = (destinationDepth / sourceDepth).coerceIn(0f, 1f)
+        val perspectiveRatio =
+            linearWeight * depthRatio +
+                (1f - linearWeight) * depthRatio.pow(PERSPECTIVE_EXPONENT)
+        return preservedTopHeight + sourceDepth * perspectiveRatio
     }
 
-    private const val MIN_WATERLINE_ALPHA = 214
-    private const val WATERLINE_ALPHA_RANGE = 41
-    private const val MAX_ALPHA = 255
+    private const val PERSPECTIVE_EXPONENT = 1.55f
 }

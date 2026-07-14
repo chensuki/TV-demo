@@ -81,9 +81,12 @@ class ReflectiveCardView @JvmOverloads constructor(
         val reflectionVisibility = if (card.tier.showsReflection) View.VISIBLE else View.GONE
         reflectionGap.visibility = reflectionVisibility
         reflection.visibility = reflectionVisibility
-        applyTier(card.tier)
+        val preservedReflectionHeight = applyTier(card.tier)
         updateCardLayers()
-        reflection.setSourceView(if (card.tier.showsReflection) content else null)
+        reflection.setSourceView(
+            source = if (card.tier.showsReflection) content else null,
+            preservedTopHeight = preservedReflectionHeight,
+        )
         reflection.setFocusedReflection(hasFocus())
     }
 
@@ -91,7 +94,7 @@ class ReflectiveCardView @JvmOverloads constructor(
 
     fun onHostPause() = reflection.onHostPause()
 
-    private fun applyTier(tier: HomeCardTier) {
+    private fun applyTier(tier: HomeCardTier): Int {
         val iconSize = resources.getDimensionPixelSize(
             if (tier == HomeCardTier.BRAND) {
                 R.dimen.home_brand_icon_size
@@ -128,6 +131,7 @@ class ReflectiveCardView @JvmOverloads constructor(
             },
         )
         title.setTextSize(TypedValue.COMPLEX_UNIT_PX, titleTextSize)
+        return titleHeight
     }
 
     private fun updateFocusAppearance(hasFocus: Boolean) {

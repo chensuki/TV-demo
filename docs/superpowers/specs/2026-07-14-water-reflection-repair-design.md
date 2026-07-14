@@ -15,9 +15,9 @@ Replace the current pre-rendered scanline-like reflection with a cached, full-sc
 
 ## Chosen design
 
-`WaterReflectionView` captures only `card_content` when the bound content changes. It creates one vertically mirrored bitmap with the same width and height as the source; it does not scale the source into the reflection height. The shorter reflection view reveals the upper 42–48% of that full-size mirror, so the mirrored title retains its original size.
+`WaterReflectionView` captures only `card_content` when the bound content changes. It creates one vertically mirrored bitmap with the same width and height as the source. The mirrored title band is sampled at 1:1 scale so its typography remains unchanged. Below that band, a monotonic depth-perspective mapping gradually samples farther into the full mirror so the application icon remains visible within a 42–48% reflection band instead of being cropped below it.
 
-During drawing, cached adaptive strips sample the mirrored bitmap at a 1:1 vertical scale. Their horizontal offset combines two sine waves, stable coordinate-derived noise, and a depth factor. Only the focused card animates its phase, limiting live distortion to one view.
+During drawing, cached adaptive strips sample the mirrored bitmap with the piecewise title-preserving depth mapping. Their horizontal offset combines two sine waves, stable coordinate-derived noise, and a depth factor. Only the focused card animates its phase, limiting live distortion to one view.
 
 The distorted result is rendered into one `saveLayer`. Reusable vertical and horizontal `LinearGradient` masks are applied with `DST_IN`. Reusable paths draw a subtle phase-matched highlight and shadow at the waterline. API 31+ uses one cached horizontal-biased `RenderEffect`; older Android versions use low-alpha half-pixel side samples.
 
@@ -33,10 +33,10 @@ The distorted result is rendered into one `saveLayer`. Reusable vertical and hor
 
 - Reflection touches the card and starts with a gently curved waterline.
 - Mirrored title size matches the source title.
+- All four brand icons remain recognizable in the middle/lower reflection.
 - Top strips are 1 px, middle strips 2 px, bottom strips 3 px, contiguous.
 - Wave offsets are deterministic, multi-frequency, depth-dependent, and non-parallel.
 - Top opacity remains readable and fades to zero at the bottom.
 - Brand colors remain identifiable.
 - Left and right edges fade over 3% rather than ending as a rectangle.
 - API 24–30 remains functional and API 31+ uses cached asymmetric blur.
-

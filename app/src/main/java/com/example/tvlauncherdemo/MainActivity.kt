@@ -11,7 +11,6 @@ import com.example.tvlauncherdemo.home.HomeCard
 import com.example.tvlauncherdemo.home.HomeCardTier
 import com.example.tvlauncherdemo.home.HomeFocusGraph
 import com.example.tvlauncherdemo.home.ReflectiveCardView
-import com.example.tvlauncherdemo.input.ConfirmKeyPolicy
 import com.example.tvlauncherdemo.input.HomeInputPolicy
 import com.example.tvlauncherdemo.input.RepeatActionGuard
 
@@ -69,16 +68,6 @@ class MainActivity : AppCompatActivity() {
             openAppListIfAllowed()
             return true
         }
-        if (event.keyCode == KeyEvent.KEYCODE_MENU) {
-            return true
-        }
-        if (
-            currentIndex == HomeInputPolicy.MY_APPS_INDEX &&
-            ConfirmKeyPolicy.isConfirmKey(event.keyCode)
-        ) {
-            return true
-        }
-
         if (currentIndex == -1) return super.dispatchKeyEvent(event)
 
         directionFor(event.keyCode)?.let { direction ->
@@ -112,9 +101,7 @@ class MainActivity : AppCompatActivity() {
             view.onCardFocusChanged = { hasFocus ->
                 if (hasFocus) lastFocusedIndex = index
             }
-        }
-        cards[HomeInputPolicy.MY_APPS_INDEX].setOnClickListener {
-            openAppListIfAllowed()
+            view.setOnClickListener { openAppListIfAllowed() }
         }
     }
 

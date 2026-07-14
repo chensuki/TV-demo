@@ -14,7 +14,7 @@
     <dimen name="home_row_gap">14dp</dimen>
     <dimen name="home_top_card_body_height">291dp</dimen>
     <dimen name="home_bottom_card_body_height">160dp</dimen>
-    <dimen name="home_reflection_height">129dp</dimen>
+    <dimen name="home_reflection_height">140dp</dimen>
     <dimen name="home_card_corner_radius">14dp</dimen>
     <dimen name="home_card_focus_stroke">3dp</dimen>
     <dimen name="home_brand_icon_size">150dp</dimen>

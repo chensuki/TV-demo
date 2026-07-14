@@ -60,6 +60,8 @@
         android:id="@+id/card_reflection"
         android:layout_width="match_parent"
         android:layout_height="@dimen/home_reflection_height"
+        android:layout_marginStart="@dimen/home_reflection_wave_margin"
+        android:layout_marginEnd="@dimen/home_reflection_wave_margin"
         android:clickable="false"
         android:focusable="false"
         android:importantForAccessibility="no" />

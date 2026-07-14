@@ -24,11 +24,19 @@ class HomeInputPolicyTest {
     }
 
     @Test
-    fun `confirm opens all apps only from My Apps`() {
+    fun `confirm opens all apps from every home card`() {
         listOf(23, 66, 160).forEach { confirmKey ->
-            assertTrue(HomeInputPolicy.shouldOpenAllApps(0, confirmKey, 0, focusedIndex = 7))
-            assertFalse(HomeInputPolicy.shouldOpenAllApps(0, confirmKey, 0, focusedIndex = 0))
-            assertFalse(HomeInputPolicy.shouldOpenAllApps(0, confirmKey, 0, focusedIndex = 8))
+            (0..8).forEach { focusedIndex ->
+                assertTrue(
+                    HomeInputPolicy.shouldOpenAllApps(
+                        action = 0,
+                        keyCode = confirmKey,
+                        repeatCount = 0,
+                        focusedIndex = focusedIndex,
+                    ),
+                )
+            }
+            assertFalse(HomeInputPolicy.shouldOpenAllApps(0, confirmKey, 0, focusedIndex = -1))
         }
     }
 }

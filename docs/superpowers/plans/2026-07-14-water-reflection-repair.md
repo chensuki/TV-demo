@@ -20,6 +20,7 @@
 - [ ] Add tests proving stable noise is deterministic and bounded.
 - [ ] Add tests proving two-frequency offsets vary with phase and grow with depth.
 - [ ] Add tests proving horizontal edge alpha is transparent at edges and opaque centrally.
+- [ ] Add tests proving the title band maps 1:1 while the full source remains reachable at the reflection bottom.
 - [ ] Run `./gradlew :app:testDebugUnitTest` and confirm the new tests fail before implementation.
 - [ ] Implement `createAdaptiveStrips`, `stableNoise`, `horizontalOffset`, and `horizontalEdgeAlpha` without Android dependencies.
 - [ ] Re-run the unit tests and confirm they pass.
@@ -29,7 +30,7 @@
 **Files:**
 - Modify: `app/src/main/java/com/example/tvlauncherdemo/home/WaterReflectionView.kt`
 
-- [ ] Keep a source bitmap and a same-size vertically mirrored bitmap; remove reflection-height scaling and pre-rendered frame bitmaps.
+- [ ] Keep a source bitmap and a same-size vertically mirrored bitmap; preserve the title band at 1:1 and use monotonic depth perspective below it so icons remain visible.
 - [ ] Cache all paints, paths, rectangles, gradients, color filters, and API 31 render effect outside `onDraw`.
 - [ ] Draw adaptive strips with `Rect` source bounds and `RectF` destination bounds, allowing horizontal overscan.
 - [ ] Apply the specified vertical opacity stops and a 3% horizontal edge mask using `saveLayer` and `DST_IN`.
@@ -61,4 +62,3 @@
 - [ ] Install the debug APK on the available emulator/device.
 - [ ] Capture an unfocused and focused screenshot and inspect title scale, color visibility, waterline continuity, fade, and edge softness.
 - [ ] Run a final clean status/diff review and report all changed files and parameter-to-effect mappings.
-
