@@ -10,6 +10,7 @@ import com.example.tvlauncherdemo.home.Direction
 import com.example.tvlauncherdemo.home.HomeCard
 import com.example.tvlauncherdemo.home.HomeCardTier
 import com.example.tvlauncherdemo.home.HomeFocusGraph
+import com.example.tvlauncherdemo.home.ReferenceLayoutSpec
 import com.example.tvlauncherdemo.home.ReflectiveCardView
 import com.example.tvlauncherdemo.input.HomeInputPolicy
 import com.example.tvlauncherdemo.input.RepeatActionGuard
@@ -17,7 +18,7 @@ import com.example.tvlauncherdemo.input.RepeatActionGuard
 class MainActivity : AppCompatActivity() {
     private val confirmGuard = RepeatActionGuard(600L)
     private var cards = emptyList<ReflectiveCardView>()
-    private var lastFocusedIndex = 0
+    private var lastFocusedIndex = ReferenceLayoutSpec.INITIAL_FOCUS_INDEX
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,24 +81,94 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindCards() {
         val homeCards = listOf(
-            brandCard(R.drawable.ic_brand_netflix, R.string.home_card_netflix, R.color.card_netflix),
-            brandCard(R.drawable.ic_brand_youtube, R.string.home_card_youtube, R.color.card_youtube),
-            brandCard(R.drawable.ic_brand_play_store, R.string.home_card_google_play, R.color.card_google_play),
-            brandCard(R.drawable.ic_brand_chrome, R.string.home_card_chrome, R.color.card_chrome),
-            functionCard(R.drawable.ic_function_keystone, R.string.home_card_keystone),
-            functionCard(R.drawable.ic_function_miracast, R.string.home_card_miracast),
-            functionCard(R.drawable.ic_function_signal, R.string.home_card_signal),
-            functionCard(R.drawable.ic_function_apps, R.string.home_card_my_apps),
-            functionCard(R.drawable.ic_function_settings, R.string.home_card_settings),
+            brandCard(
+                iconRes = R.drawable.ic_brand_netflix,
+                title = getString(R.string.home_card_netflix).uppercase(),
+                colorRes = R.color.card_netflix,
+                iconWidth = 89,
+                iconHeight = 125,
+                iconTop = 69,
+                textSize = 30f,
+                fontFamily = "sans-serif-condensed",
+                typeface = android.graphics.Typeface.BOLD,
+            ),
+            brandCard(
+                iconRes = R.drawable.ic_brand_youtube,
+                title = getString(R.string.home_card_youtube),
+                colorRes = R.color.card_youtube,
+                iconWidth = 137,
+                iconHeight = 94,
+                iconTop = 99,
+                textSize = 31f,
+                fontFamily = "sans-serif-condensed",
+                typeface = android.graphics.Typeface.BOLD,
+            ),
+            brandCard(
+                iconRes = R.drawable.ic_brand_play_store,
+                title = getString(R.string.home_card_google_play),
+                colorRes = R.color.card_google_play,
+                iconWidth = 111,
+                iconHeight = 112,
+                iconTop = 89,
+                textSize = 29f,
+                fontFamily = "sans-serif",
+                typeface = android.graphics.Typeface.BOLD,
+            ),
+            brandCard(
+                iconRes = R.drawable.ic_brand_chrome,
+                title = getString(R.string.home_card_chrome),
+                colorRes = R.color.card_chrome,
+                iconWidth = 120,
+                iconHeight = 120,
+                iconTop = 86,
+                textSize = 30f,
+                fontFamily = "sans-serif",
+                typeface = android.graphics.Typeface.NORMAL,
+            ),
+            functionCard(
+                R.drawable.function_keystone,
+                R.string.home_card_keystone,
+                68,
+                48,
+                11,
+                23f,
+            ),
+            functionCard(
+                R.drawable.function_miracast,
+                R.string.home_card_miracast,
+                69,
+                52,
+                9,
+                23f,
+            ),
+            functionCard(
+                R.drawable.function_signal_source,
+                R.string.home_card_signal,
+                70,
+                64,
+                4,
+                22f,
+            ),
+            functionCard(
+                R.drawable.function_my_apps,
+                R.string.home_card_my_apps,
+                63,
+                66,
+                3,
+                23f,
+            ),
+            functionCard(
+                R.drawable.function_settings,
+                R.string.home_card_settings,
+                76,
+                76,
+                0,
+                23f,
+            ),
         )
 
         cards.zip(homeCards).forEachIndexed { index, (view, card) ->
-            val bodyHeight = if (index < 4) {
-                R.dimen.home_top_card_body_height
-            } else {
-                R.dimen.home_bottom_card_body_height
-            }
-            view.bind(card, bodyHeight)
+            view.bind(card)
             view.onCardFocusChanged = { hasFocus ->
                 if (hasFocus) lastFocusedIndex = index
             }
@@ -105,30 +176,53 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun homeCard(
+    private fun brandCard(
+        iconRes: Int,
+        title: String,
+        colorRes: Int,
+        iconWidth: Int,
+        iconHeight: Int,
+        iconTop: Int,
+        textSize: Float,
+        fontFamily: String,
+        typeface: Int,
+    ) = HomeCard(
+        iconRes = iconRes,
+        title = title,
+        topColor = ContextCompat.getColor(this, colorRes),
+        bottomColor = ContextCompat.getColor(this, colorRes),
+        tier = HomeCardTier.BRAND,
+        bodyHeight = 301,
+        iconWidth = iconWidth,
+        iconHeight = iconHeight,
+        iconTop = iconTop,
+        titleHeight = 62,
+        titleTextSize = textSize,
+        titleFontFamily = fontFamily,
+        titleTypeface = typeface,
+    )
+
+    private fun functionCard(
         iconRes: Int,
         titleRes: Int,
-        colorRes: Int,
-        tier: HomeCardTier,
+        iconWidth: Int,
+        iconHeight: Int,
+        iconTop: Int,
+        textSize: Float,
     ) = HomeCard(
         iconRes = iconRes,
         title = getString(titleRes),
-        color = ContextCompat.getColor(this, colorRes),
-        tier = tier,
-    )
-
-    private fun brandCard(iconRes: Int, titleRes: Int, colorRes: Int) = homeCard(
-        iconRes = iconRes,
-        titleRes = titleRes,
-        colorRes = colorRes,
-        tier = HomeCardTier.BRAND,
-    )
-
-    private fun functionCard(iconRes: Int, titleRes: Int) = homeCard(
-        iconRes = iconRes,
-        titleRes = titleRes,
-        colorRes = R.color.card_function,
+        topColor = ContextCompat.getColor(this, R.color.card_function_top),
+        bottomColor = ContextCompat.getColor(this, R.color.card_function_bottom),
         tier = HomeCardTier.FUNCTION,
+        bodyHeight = 122,
+        iconWidth = iconWidth,
+        iconHeight = iconHeight,
+        iconTop = iconTop,
+        titleHeight = 37,
+        titleTextSize = textSize,
+        titleFontFamily = "sans-serif",
+        titleTypeface = android.graphics.Typeface.NORMAL,
     )
 
     private fun directionFor(keyCode: Int): Direction? = when (keyCode) {
