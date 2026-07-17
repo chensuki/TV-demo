@@ -30,6 +30,20 @@ class HomeReferenceLayoutTest {
         }
     }
 
+    @Test
+    fun focusedFunctionCardRendersAboveItsRightNeighbor() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val focusedCard = activity.findViewById<View>(R.id.card_miracast)
+                val rightNeighbor = activity.findViewById<View>(R.id.card_signal)
+
+                focusedCard.requestFocus()
+
+                assertTrue(focusedCard.translationZ > rightNeighbor.translationZ)
+            }
+        }
+    }
+
     private fun assertBounds(
         view: View,
         left: Int,

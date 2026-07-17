@@ -131,6 +131,7 @@ class ReflectiveCardView @JvmOverloads constructor(
 
     private fun updateFocusAppearance(hasFocus: Boolean) {
         animate().cancel()
+        translationZ = if (hasFocus) FOCUSED_TRANSLATION_Z else 0f
         animate()
             .scaleX(if (hasFocus) FOCUSED_SCALE else 1f)
             .scaleY(if (hasFocus) FOCUSED_SCALE else 1f)
@@ -221,6 +222,7 @@ class ReflectiveCardView @JvmOverloads constructor(
 
     private companion object {
         const val FOCUSED_SCALE = 1.08f
+        const val FOCUSED_TRANSLATION_Z = 1f
         const val FOCUS_DURATION_MILLIS = 150L
     }
 }

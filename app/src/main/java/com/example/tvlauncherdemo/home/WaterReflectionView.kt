@@ -37,9 +37,9 @@ class WaterReflectionView @JvmOverloads constructor(
             alpha = FALLBACK_BLUR_ALPHA
             colorFilter = bitmapPaint.colorFilter
         }
-    private val preservedTitlePaint =
+    private val titlePaint =
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            alpha = PRESERVED_TITLE_ALPHA
+            alpha = TITLE_ALPHA
             colorFilter = bitmapPaint.colorFilter
         }
     private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -222,15 +222,10 @@ class WaterReflectionView @JvmOverloads constructor(
         }
 
         val titleSourceHeight = minOf(TITLE_SOURCE_HEIGHT_PX, mirror.height)
+        val titleDestinationHeight = titleSourceHeight.toFloat() / mirror.height * height
         titleSourceRect.set(0, 0, mirror.width, titleSourceHeight)
-        val titleOffset = WaterReflectionGeometry.horizontalOffset(20f, phase) * 0.5f
-        titleDestinationRect.set(
-            titleOffset,
-            TITLE_DESTINATION_TOP_PX,
-            width + titleOffset,
-            height + TITLE_DESTINATION_TOP_PX,
-        )
-        canvas.drawBitmap(mirror, titleSourceRect, titleDestinationRect, preservedTitlePaint)
+        titleDestinationRect.set(0f, 0f, width.toFloat(), titleDestinationHeight)
+        canvas.drawBitmap(mirror, titleSourceRect, titleDestinationRect, titlePaint)
 
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), environmentPaint)
         canvas.drawRect(0f, 0f, width.toFloat(), 1f, contactHighlightPaint)
@@ -315,9 +310,8 @@ class WaterReflectionView @JvmOverloads constructor(
         const val WAVE_PERIOD_MILLIS = 3_200L
         const val BITMAP_ALPHA = 210
         const val FALLBACK_BLUR_ALPHA = 24
-        const val PRESERVED_TITLE_ALPHA = 220
+        const val TITLE_ALPHA = 220
         const val TITLE_SOURCE_HEIGHT_PX = 82
-        const val TITLE_DESTINATION_TOP_PX = 10f
         const val ENVIRONMENT_ALPHA = 36
         const val ENVIRONMENT_COLOR = 0xFF0200FB.toInt()
         const val SATURATION = 0.76f

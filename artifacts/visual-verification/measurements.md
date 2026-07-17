@@ -125,3 +125,8 @@ Runtime/reference RGB MAE after the targeted fix: `8.4684`. The live clock/date 
 - The visible overhang came from the Android 12+ horizontal blur RenderEffect escaping the View bounds.
 - Added a size-matched `clipBounds` to the reflection's final composited output; bitmap proportions, wave displacement, blur strength, and reflection opacity remain unchanged.
 - On YouTube, Google Play, and Chrome, mean reflection color distance in the outer 10px bands fell from `29.09–55.23` to `0.00`, while the color distance inside each reflection remained unchanged.
+
+## Reflection text and focus stacking fix
+
+- Replaced the stretched title-preservation pass with a source-accurate title pass that uses the same vertical compression ratio as the full card mirror, preventing a second reflected text row.
+- A focused card now uses `translationZ = 1f`; its 1.08× focus outline draws above its right-hand sibling instead of being covered by the later child in the `FrameLayout` draw order.
