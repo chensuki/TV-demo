@@ -37,6 +37,11 @@ class WaterReflectionView @JvmOverloads constructor(
             alpha = FALLBACK_BLUR_ALPHA
             colorFilter = bitmapPaint.colorFilter
         }
+    private val preservedTitlePaint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            alpha = PRESERVED_TITLE_ALPHA
+            colorFilter = bitmapPaint.colorFilter
+        }
     private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
     }
@@ -55,6 +60,8 @@ class WaterReflectionView @JvmOverloads constructor(
     }
     private val sourceRect = Rect()
     private val destinationRect = RectF()
+    private val titleSourceRect = Rect()
+    private val titleDestinationRect = RectF()
     private val captureCanvas = Canvas()
     private val mirrorCanvas = Canvas()
 
@@ -153,10 +160,10 @@ class WaterReflectionView @JvmOverloads constructor(
                 0f,
                 h.toFloat(),
                 intArrayOf(
-                    0x6BFFFFFF,
-                    0x54FFFFFF,
-                    0x2EFFFFFF,
-                    0x12FFFFFF,
+                    0x8CFFFFFF.toInt(),
+                    0x70FFFFFF,
+                    0x3DFFFFFF,
+                    0x17FFFFFF,
                     0x00FFFFFF,
                 ),
                 floatArrayOf(0f, 0.15f, 0.45f, 0.75f, 1f),
@@ -212,6 +219,17 @@ class WaterReflectionView @JvmOverloads constructor(
             }
             canvas.drawBitmap(mirror, sourceRect, destinationRect, bitmapPaint)
         }
+
+        val titleSourceHeight = minOf(TITLE_SOURCE_HEIGHT_PX, mirror.height)
+        titleSourceRect.set(0, 0, mirror.width, titleSourceHeight)
+        val titleOffset = WaterReflectionGeometry.horizontalOffset(20f, phase) * 0.5f
+        titleDestinationRect.set(
+            titleOffset,
+            TITLE_DESTINATION_TOP_PX,
+            width + titleOffset,
+            height + TITLE_DESTINATION_TOP_PX,
+        )
+        canvas.drawBitmap(mirror, titleSourceRect, titleDestinationRect, preservedTitlePaint)
 
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), environmentPaint)
         canvas.drawRect(0f, 0f, width.toFloat(), 1f, contactHighlightPaint)
@@ -294,13 +312,16 @@ class WaterReflectionView @JvmOverloads constructor(
 
     private companion object {
         const val WAVE_PERIOD_MILLIS = 3_200L
-        const val BITMAP_ALPHA = 160
+        const val BITMAP_ALPHA = 190
         const val FALLBACK_BLUR_ALPHA = 24
+        const val PRESERVED_TITLE_ALPHA = 175
+        const val TITLE_SOURCE_HEIGHT_PX = 82
+        const val TITLE_DESTINATION_TOP_PX = 10f
         const val ENVIRONMENT_ALPHA = 61
         const val ENVIRONMENT_COLOR = 0xFF0200FB.toInt()
         const val SATURATION = 0.76f
         const val BRIGHTNESS = 0.89f
-        const val HORIZONTAL_BLUR_PX = 4f
-        const val VERTICAL_BLUR_PX = 1.5f
+        const val HORIZONTAL_BLUR_PX = 3f
+        const val VERTICAL_BLUR_PX = 0.5f
     }
 }

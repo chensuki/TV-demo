@@ -29,7 +29,10 @@ class HomeCardActivationTest {
 
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
                 instrumentation.waitForIdleSync()
-                assertTrue(resumedActivities().any { it is AppListActivity })
+                assertTrue(
+                    "cardId=$cardId currentFocus=${focusedViewId(scenario)} resumed=${resumedActivities().map { it::class.java.simpleName }}",
+                    resumedActivities().any { it is AppListActivity },
+                )
 
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 instrumentation.waitForIdleSync()
@@ -45,6 +48,14 @@ class HomeCardActivationTest {
                 .getActivitiesInStage(Stage.RESUMED)
         }
         return activities
+    }
+
+    private fun focusedViewId(scenario: ActivityScenario<MainActivity>): Int {
+        var focusedId = View.NO_ID
+        scenario.onActivity { activity ->
+            focusedId = activity.currentFocus?.id ?: View.NO_ID
+        }
+        return focusedId
     }
 
     private companion object {

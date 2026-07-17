@@ -26,7 +26,8 @@
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:textColor="@color/reference_status"
-        android:textSize="29px" />
+        android:textSize="29px"
+        android:translationY="3px" />
 
     <TextView
         android:id="@+id/status_date"
@@ -36,5 +37,6 @@
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:textColor="@color/reference_status"
-        android:textSize="27px" />
+        android:textSize="27px"
+        android:translationY="3px" />
 </merge>

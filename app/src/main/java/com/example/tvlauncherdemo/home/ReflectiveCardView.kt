@@ -36,10 +36,15 @@ data class HomeCard(
     val iconWidth: Int,
     val iconHeight: Int,
     val iconTop: Int,
+    val iconOffsetX: Int,
     val titleHeight: Int,
     val titleTextSize: Float,
     val titleFontFamily: String,
     val titleTypeface: Int,
+    val titleOffsetX: Int,
+    val titleOffsetY: Int,
+    val titleScaleX: Float,
+    val titleScaleY: Float,
 )
 
 class ReflectiveCardView @JvmOverloads constructor(
@@ -87,16 +92,11 @@ class ReflectiveCardView @JvmOverloads constructor(
         title.text = card.title
         title.setTextSize(TypedValue.COMPLEX_UNIT_PX, card.titleTextSize)
         title.typeface = Typeface.create(card.titleFontFamily, card.titleTypeface)
-        title.setTextColor(
-            ContextCompat.getColor(
-                context,
-                if (card.tier == HomeCardTier.BRAND) {
-                    R.color.function_foreground
-                } else {
-                    R.color.function_foreground
-                },
-            ),
-        )
+        title.setTextColor(ContextCompat.getColor(context, R.color.function_foreground))
+        title.translationX = card.titleOffsetX.toFloat()
+        title.translationY = card.titleOffsetY.toFloat()
+        title.scaleX = card.titleScaleX
+        title.scaleY = card.titleScaleY
         contentDescription = card.title
 
         body.layoutParams = body.layoutParams.apply { height = card.bodyHeight }
@@ -106,6 +106,7 @@ class ReflectiveCardView @JvmOverloads constructor(
             topMargin = card.iconTop
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         }
+        icon.translationX = card.iconOffsetX.toFloat()
         title.layoutParams = (title.layoutParams as FrameLayout.LayoutParams).apply {
             height = card.titleHeight
             gravity = Gravity.BOTTOM

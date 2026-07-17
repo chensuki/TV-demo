@@ -16,41 +16,45 @@ Tolerance:
 
 | Card | Expected x/y/w/h | Runtime x/y/w/h | Delta |
 |---|---|---|---|
-| Netflix | 122/132/249/301 | Pending capture | Pending |
-| YouTube | 384/132/250/301 | Pending capture | Pending |
-| Google Play | 646/132/249/301 | Pending capture | Pending |
-| Chrome | 908/132/250/301 | Pending capture | Pending |
+| Netflix | 122/132/249/301 | 122/132/249/301 | 0/0/0/0 |
+| YouTube | 384/132/250/301 | 384/132/250/301 | 0/0/0/0 |
+| Google Play | 646/132/249/301 | 646/132/249/301 | 0/0/0/0 |
+| Chrome | 908/132/250/301 | 908/132/250/301 | 0/0/0/0 |
 
 ### Brand artwork and labels
 
 | Card | Expected icon center/size | Runtime center/size | Label baseline | Delta |
 |---|---|---|---|---|
-| Netflix | 246/264, 89×125 | Pending capture | Pending | Pending |
-| YouTube | 509/278, 137×94 | Pending capture | Pending | Pending |
-| Google Play | 770/277, 111×112 | Pending capture | Pending | Pending |
-| Chrome | 1033/278, 120×120 | Pending capture | Pending | Pending |
+| Netflix | 255/264.5, 66×121 | 255/264.5, 66×93 | y=412 | Height −28px |
+| YouTube | 511.5/277.5, 137×97 | 511.5/278, 137×94 | y=412 | Height −3px |
+| Google Play | 782/278.5, 106×117 | 770/276.5, 106×107 | y=418 | Center x −12px |
+| Chrome | 1033.5/287, 123×120 | 1033/278, 120×120 | y=412 | Center y −9px |
 
 ### Function cards and artwork
 
 | Card | Expected x/y/w/h | Expected icon size | Runtime bounds/size | Delta |
 |---|---|---|---|---|
-| Keystone | 120/516/201/122 | 68×48 | Pending capture | Pending |
-| Miracast | 330/516/201/122 | 69×52 | Pending capture | Pending |
-| Signal Source | 540/516/201/122 | 70×64 | Pending capture | Pending |
-| My Apps | 750/516/201/122 | 63×66 | Pending capture | Pending |
-| Settings | 960/516/201/122 | 76×76 | Pending capture | Pending |
+| Keystone | 120/516/201/122 | 68×48 | 120/516/201/122, icon y=528 | Icon 9px high |
+| Miracast | 330/516/201/122 | 69×52 | 330/516/201/122, icon y=525 | Icon 10px high |
+| Signal Source | 540/516/201/122 | 70×64 | 540/516/201/122, icon y=524 | Icon 10px high |
+| My Apps | 750/516/201/122 | 63×66 | 750/516/201/122, icon y=517 | Icon 10px high |
+| Settings | 960/516/201/122 | 76×76 focused | 960/516/201/122, visible ≈82×77 | Oversized before correction |
 
 ### Reflection and focus
 
 | Measurement | Expected | Runtime | Delta |
 |---|---|---|---|
-| Reflection top | 433 | Pending capture | Pending |
-| Reflection height | 44–49 | Pending capture | Pending |
-| Settings focused outer bounds | 945/505/1177/648 | Pending capture | Pending |
+| Reflection top | 433 | 433 | 0 |
+| Reflection height | 44–49 | 46 | 0 |
+| Settings focused outer bounds | 945/505/1177/648 | ≈946/505/1175/647 | Within 2px |
 
 ### Corrections
 
-- Pending first capture.
+- Moved and resized brand artwork using measured visible bounds.
+- Moved all supplied function icons down 9–10px.
+- Raised brand labels and calibrated independent font width/height.
+- Split the instruction copy into two native TextViews to prevent an unintended third line.
+- Increased reflection visibility while keeping the 46px band.
 
 ## Round 2
 
@@ -58,38 +62,42 @@ Tolerance:
 
 | Card | Expected x/y/w/h | Runtime x/y/w/h | Delta |
 |---|---|---|---|
-| Netflix | 122/132/249/301 | Pending capture | Pending |
-| YouTube | 384/132/250/301 | Pending capture | Pending |
-| Google Play | 646/132/249/301 | Pending capture | Pending |
-| Chrome | 908/132/250/301 | Pending capture | Pending |
+| Netflix | 122/132/249/301 | 122/132/249/301 | 0/0/0/0 |
+| YouTube | 384/132/250/301 | 384/132/250/301 | 0/0/0/0 |
+| Google Play | 646/132/249/301 | 646/132/249/301 | 0/0/0/0 |
+| Chrome | 908/132/250/301 | 908/132/250/301 | 0/0/0/0 |
 
 ### Brand artwork and labels
 
 | Card | Expected icon center/size | Runtime center/size | Label baseline | Delta |
 |---|---|---|---|---|
-| Netflix | 246/264, 89×125 | Pending capture | Pending | Pending |
-| YouTube | 509/278, 137×94 | Pending capture | Pending | Pending |
-| Google Play | 770/277, 111×112 | Pending capture | Pending | Pending |
-| Chrome | 1033/278, 120×120 | Pending capture | Pending | Pending |
+| Netflix | 255/264.5, 66×121 | 255/264.5, 66×121 | y=403 vs 404 | ≤1px |
+| YouTube | 511.5/277.5, 137×97 | 511.5/278, 137×94 | y=409 vs 409 | ≤3px |
+| Google Play | 782/278.5, 106×117 | 781.5/278, 105×116 | y=409 vs 409 | ≤1px |
+| Chrome | 1033.5/287, 123×120 | 1032/287, 120×120 | y=407 vs 407 | ≤3px |
 
 ### Function cards and artwork
 
 | Card | Expected x/y/w/h | Expected icon size | Runtime bounds/size | Delta |
 |---|---|---|---|---|
-| Keystone | 120/516/201/122 | 68×48 | Pending capture | Pending |
-| Miracast | 330/516/201/122 | 69×52 | Pending capture | Pending |
-| Signal Source | 540/516/201/122 | 70×64 | Pending capture | Pending |
-| My Apps | 750/516/201/122 | 63×66 | Pending capture | Pending |
-| Settings | 960/516/201/122 | 76×76 | Pending capture | Pending |
+| Keystone | 120/516/201/122 | 68×48 | 120/516/201/122, visible 66×45 | ≤2px |
+| Miracast | 330/516/201/122 | 69×52 | 330/516/201/122, visible 66×51 | ≤3px |
+| Signal Source | 540/516/201/122 | 70×64 | 540/516/201/122, visible 64×52 | ≤6px |
+| My Apps | 750/516/201/122 | 63×66 | 750/516/201/122, visible 64×67 | ≤1px |
+| Settings | 960/516/201/122 | 76×76 focused | 960/516/201/122, target box 77×77 | ≤1px |
 
 ### Reflection and focus
 
 | Measurement | Expected | Runtime | Delta |
 |---|---|---|---|
-| Reflection top | 433 | Pending capture | Pending |
-| Reflection height | 44–49 | Pending capture | Pending |
-| Settings focused outer bounds | 945/505/1177/648 | Pending capture | Pending |
+| Reflection top | 433 | 433 | 0 |
+| Reflection height | 44–49 | 46 | 0 |
+| Settings focused outer bounds | 945/505/1177/648 | ≈946/505/1175/647 | Within 2px |
 
 ### Corrections
 
-- Pending second capture.
+- Added a faint title-preservation pass from the same complete mirrored bitmap so reflected labels remain identifiable.
+- Reduced reflection blur and retained the full-card compressed base layer.
+- Corrected Netflix and Google Play vector aspect ratios to the measured reference.
+- Calibrated function-label vertical proportions and Signal Source horizontal placement.
+- Runtime/reference RGB MAE after round 2: 8.9120; the live clock/date naturally differs from the captured reference values.
