@@ -160,10 +160,10 @@ class WaterReflectionView @JvmOverloads constructor(
                 0f,
                 h.toFloat(),
                 intArrayOf(
-                    0x8CFFFFFF.toInt(),
-                    0x70FFFFFF,
-                    0x3DFFFFFF,
-                    0x17FFFFFF,
+                    0xB8FFFFFF.toInt(),
+                    0x9EFFFFFF.toInt(),
+                    0x61FFFFFF,
+                    0x29FFFFFF,
                     0x00FFFFFF,
                 ),
                 floatArrayOf(0f, 0.15f, 0.45f, 0.75f, 1f),
@@ -312,12 +312,12 @@ class WaterReflectionView @JvmOverloads constructor(
 
     private companion object {
         const val WAVE_PERIOD_MILLIS = 3_200L
-        const val BITMAP_ALPHA = 190
+        const val BITMAP_ALPHA = 210
         const val FALLBACK_BLUR_ALPHA = 24
-        const val PRESERVED_TITLE_ALPHA = 175
+        const val PRESERVED_TITLE_ALPHA = 220
         const val TITLE_SOURCE_HEIGHT_PX = 82
         const val TITLE_DESTINATION_TOP_PX = 10f
-        const val ENVIRONMENT_ALPHA = 61
+        const val ENVIRONMENT_ALPHA = 36
         const val ENVIRONMENT_COLOR = 0xFF0200FB.toInt()
         const val SATURATION = 0.76f
         const val BRIGHTNESS = 0.89f

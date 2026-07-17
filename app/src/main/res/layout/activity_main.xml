@@ -14,32 +14,6 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <TextView
-            android:id="@+id/home_instruction_line_one"
-            android:layout_width="1180px"
-            android:layout_height="38px"
-            android:layout_marginStart="15px"
-            android:layout_marginTop="13px"
-            android:fontFamily="sans"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="@string/home_instruction_line_one"
-            android:textColor="@color/reference_instruction"
-            android:textSize="27.5px" />
-
-        <TextView
-            android:id="@+id/home_instruction_line_two"
-            android:layout_width="300px"
-            android:layout_height="38px"
-            android:layout_marginStart="89px"
-            android:layout_marginTop="51px"
-            android:fontFamily="sans"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="@string/home_instruction_line_two"
-            android:textColor="@color/reference_instruction"
-            android:textSize="27.5px" />
-
         <com.example.tvlauncherdemo.status.LauncherStatusView
             android:id="@+id/launcher_status"
             android:layout_width="510px"

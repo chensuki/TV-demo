@@ -101,3 +101,20 @@ Tolerance:
 - Corrected Netflix and Google Play vector aspect ratios to the measured reference.
 - Calibrated function-label vertical proportions and Signal Source horizontal placement.
 - Runtime/reference RGB MAE after round 2: 8.9120; the live clock/date naturally differs from the captured reference values.
+
+## Reflection prominence fix
+
+- Removed both instruction TextViews and their string resources.
+- Kept the measured reflection geometry unchanged: top `433px`, height `46px`.
+- Reduced the blue environment overlay from alpha `61` to `36`.
+- Increased the complete mirror alpha from `190` to `210` and the title-preservation alpha from `175` to `220`.
+- Raised only the vertical fade stops; wave geometry, source bitmap, card layout, focus, and navigation were not changed.
+
+| Card | Reference distance from blue background | Before | After | Reference recovered |
+|---|---:|---:|---:|---:|
+| Netflix | 76.0 | 36.8 | 66.8 | 88.0% |
+| YouTube | 54.4 | 29.4 | 52.7 | 96.9% |
+| Google Play | 86.1 | 39.4 | 72.0 | 83.6% |
+| Chrome | 50.1 | 25.9 | 46.3 | 92.4% |
+
+Runtime/reference RGB MAE after the targeted fix: `8.4684`. The live clock/date and intentionally removed instruction copy remain expected differences.

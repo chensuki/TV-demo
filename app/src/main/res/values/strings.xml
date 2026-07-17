@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">TVLauncherDemo</string>
-    <string name="home_instruction_line_one">注意： 1.倒影； 2.任意焦点可以跳转到全部已安装APPLIST里面； 3.做完看一下demo质量,</string>
-    <string name="home_instruction_line_two">发一个演示视频</string>
     <string name="home_card_netflix">Netflix</string>
     <string name="home_card_youtube">YouTube</string>
     <string name="home_card_google_play">Google Play</string>
