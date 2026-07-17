@@ -42,8 +42,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         confirmGuard.reset()
         cards.forEach(ReflectiveCardView::onHostResume)
-        cards.getOrNull(lastFocusedIndex)?.post {
-            cards.getOrNull(lastFocusedIndex)?.requestFocus()
+        val focusIndex = lastFocusedIndex
+        cards.getOrNull(focusIndex)?.post {
+            cards.getOrNull(focusIndex)?.requestFocus()
         }
     }
 
