@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/function_card_radius" />
+            <solid android:color="@color/card_function_top" />
+        </shape>
+    </item>
+
+    <item android:top="@dimen/function_card_top_height">
+        <shape android:shape="rectangle">
+            <corners
+                android:bottomLeftRadius="@dimen/function_card_radius"
+                android:bottomRightRadius="@dimen/function_card_radius" />
+            <solid android:color="@color/card_function_bottom" />
+        </shape>
+    </item>
+</layer-list>

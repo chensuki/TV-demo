@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="reference_width">1280px</dimen>
+    <dimen name="reference_height">720px</dimen>
+    <dimen name="brand_card_height">301px</dimen>
+    <dimen name="brand_card_radius">11px</dimen>
+    <dimen name="brand_reflection_height">46px</dimen>
+    <dimen name="brand_reflection_gap">0px</dimen>
+    <dimen name="function_card_width">201px</dimen>
+    <dimen name="function_card_height">122px</dimen>
+    <dimen name="function_card_top_height">85px</dimen>
+    <dimen name="function_card_title_height">37px</dimen>
+    <dimen name="function_card_radius">10px</dimen>
+    <dimen name="focus_outer_inset">6px</dimen>
+    <dimen name="focus_inner_inset">3px</dimen>
+    <dimen name="focus_outer_stroke">3px</dimen>
+    <dimen name="focus_inner_stroke">2px</dimen>
     <dimen name="home_content_padding_horizontal">64dp</dimen>
     <dimen name="home_content_padding_top">24dp</dimen>
     <dimen name="home_content_padding_bottom">5dp</dimen>

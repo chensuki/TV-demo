@@ -2,14 +2,22 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="reference_background">#FF0200FB</color>
+    <color name="reference_instruction">#FFC262D8</color>
+    <color name="reference_status">#FFE9E8DF</color>
     <color name="launcher_background_center">#FF17457F</color>
     <color name="launcher_background_edge">#FF061329</color>
     <color name="launcher_text_secondary">#FFB7C8E2</color>
-    <color name="card_netflix">#FF090A0D</color>
-    <color name="card_youtube">#FFE7EAEE</color>
-    <color name="card_google_play">#FF2D785E</color>
-    <color name="card_chrome">#FF5B4A94</color>
+    <color name="card_netflix">#FF010005</color>
+    <color name="card_youtube">#FF47426A</color>
+    <color name="card_google_play">#FF82DC80</color>
+    <color name="card_chrome">#FF8B47D0</color>
     <color name="card_function">#E51A3A63</color>
+    <color name="card_function_top">#FF1080E6</color>
+    <color name="card_function_bottom">#FF3496E8</color>
+    <color name="function_foreground">#FFF4F4E9</color>
+    <color name="focus_inner">#FFF4F4EE</color>
+    <color name="focus_outer">#FF172450</color>
     <color name="home_title_strip">#A6000B1D</color>
     <color name="app_item_background">#B5132A4B</color>
     <color name="app_item_background_focused">#F2254675</color>
