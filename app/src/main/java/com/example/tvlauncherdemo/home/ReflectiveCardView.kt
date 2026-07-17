@@ -81,11 +81,10 @@ class ReflectiveCardView @JvmOverloads constructor(
         val reflectionVisibility = if (card.tier.showsReflection) View.VISIBLE else View.GONE
         reflectionGap.visibility = reflectionVisibility
         reflection.visibility = reflectionVisibility
-        val preservedReflectionHeight = applyTier(card.tier)
+        applyTier(card.tier)
         updateCardLayers()
         reflection.setSourceView(
             source = if (card.tier.showsReflection) content else null,
-            preservedTopHeight = preservedReflectionHeight,
         )
         reflection.setFocusedReflection(hasFocus())
     }
