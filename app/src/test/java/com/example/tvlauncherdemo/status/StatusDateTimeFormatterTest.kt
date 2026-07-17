@@ -15,7 +15,7 @@ class StatusDateTimeFormatterTest {
             timeZone = TimeZone.getTimeZone("UTC"),
         )
 
-        assertEquals("00:00", result.time)
-        assertEquals("Thursday, Jan 1", result.date)
+        assertEquals("12:00 AM", result.time)
+        assertEquals("Thursday,January 1", result.date)
     }
 }

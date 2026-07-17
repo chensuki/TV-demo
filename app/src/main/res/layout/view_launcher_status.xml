@@ -1,54 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <Space
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_weight="1" />
-
     <ImageView
-        android:layout_width="@dimen/status_icon_size"
-        android:layout_height="@dimen/status_icon_size"
-        android:alpha="0.72"
+        android:layout_width="34px"
+        android:layout_height="25px"
         android:contentDescription="@null"
         android:focusable="false"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_status_usb" />
 
     <ImageView
-        android:layout_width="@dimen/status_icon_size"
-        android:layout_height="@dimen/status_icon_size"
-        android:layout_marginStart="@dimen/status_icon_gap"
-        android:alpha="0.72"
+        android:layout_width="36px"
+        android:layout_height="25px"
+        android:layout_marginStart="12px"
         android:contentDescription="@null"
         android:focusable="false"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_status_wifi" />
-
-    <View
-        android:layout_width="1dp"
-        android:layout_height="@dimen/status_separator_height"
-        android:layout_marginStart="@dimen/status_separator_margin"
-        android:layout_marginEnd="@dimen/status_separator_margin"
-        android:alpha="0.35"
-        android:background="@color/white"
-        android:focusable="false" />
-
-    <TextView
-        android:id="@+id/status_date"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="sans"
-        android:includeFontPadding="false"
-        android:textColor="@color/launcher_text_secondary"
-        android:textSize="@dimen/status_date_text_size" />
 
     <TextView
         android:id="@+id/status_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/status_time_margin"
+        android:layout_marginStart="16px"
         android:fontFamily="sans"
         android:includeFontPadding="false"
-        android:textColor="@color/white"
-        android:textSize="@dimen/status_time_text_size"
-        android:textStyle="bold" />
+        android:textColor="@color/reference_status"
+        android:textSize="29px" />
+
+    <TextView
+        android:id="@+id/status_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="18px"
+        android:fontFamily="sans"
+        android:includeFontPadding="false"
+        android:textColor="@color/reference_status"
+        android:textSize="27px" />
 </merge>

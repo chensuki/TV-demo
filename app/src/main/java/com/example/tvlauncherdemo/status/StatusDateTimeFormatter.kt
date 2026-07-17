@@ -16,8 +16,8 @@ object StatusDateTimeFormatter {
         locale: Locale,
         timeZone: TimeZone,
     ): StatusDateTime = StatusDateTime(
-        time = formatter("HH:mm", locale, timeZone).format(date),
-        date = formatter("EEEE, MMM d", locale, timeZone).format(date),
+        time = formatter("h:mm a", locale, timeZone).format(date),
+        date = formatter("EEEE,MMMM d", locale, timeZone).format(date),
     )
 
     private fun formatter(
