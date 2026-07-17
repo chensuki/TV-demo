@@ -80,4 +80,8 @@ jniLibs/
 /reports/
 
 .claude/
+.omc/
 .worktrees/
+.superpowers/
+.spec-workflow/
+_archive/
