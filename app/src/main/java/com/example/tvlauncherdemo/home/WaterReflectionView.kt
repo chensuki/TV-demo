@@ -152,6 +152,7 @@ class WaterReflectionView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldW: Int, oldH: Int) {
         super.onSizeChanged(w, h, oldW, oldH)
+        clipBounds = Rect(0, 0, w, h)
         strips = if (h > 0) WaterReflectionGeometry.createReferenceStrips(h) else emptyList()
         fadePaint.shader = if (h > 0) {
             LinearGradient(

@@ -1,5 +1,6 @@
 package com.example.tvlauncherdemo.home
 
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
@@ -25,6 +26,8 @@ class HomeReflectionLayoutTest {
                 val focusOuter = brandCard.findViewById<View>(R.id.card_focus_outer)
                 val focusInner = brandCard.findViewById<View>(R.id.card_focus_inner)
                 assertEquals(46, reflection.layoutParams.height)
+                assertEquals(content.width, reflection.width)
+                assertEquals(Rect(0, 0, reflection.width, reflection.height), reflection.clipBounds)
                 assertEquals(content.parent, focusOuter.parent)
                 assertEquals(content.parent, focusInner.parent)
                 assertTrue(focusOuter.parent is ViewGroup)

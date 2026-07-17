@@ -118,3 +118,10 @@ Tolerance:
 | Chrome | 50.1 | 25.9 | 46.3 | 92.4% |
 
 Runtime/reference RGB MAE after the targeted fix: `8.4684`. The live clock/date and intentionally removed instruction copy remain expected differences.
+
+## Reflection width alignment fix
+
+- Confirmed the reflection and card layout widths were already identical.
+- The visible overhang came from the Android 12+ horizontal blur RenderEffect escaping the View bounds.
+- Added a size-matched `clipBounds` to the reflection's final composited output; bitmap proportions, wave displacement, blur strength, and reflection opacity remain unchanged.
+- On YouTube, Google Play, and Chrome, mean reflection color distance in the outer 10px bands fell from `29.09–55.23` to `0.00`, while the color distance inside each reflection remained unchanged.
